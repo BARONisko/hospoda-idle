@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Tycoon de Bar
-SHORT: Fais d'un bouge un bar de légende. Sers de la bière aux vampires et à Cthulhu !
+SHORT: Gestion de bar idle : sers la bière, embauche, gagne hors ligne. Vampires !
 FULL:
-P.U.B. Idle est un tycoon de bar idle et détendu, autour d'un bar qui ne ferme jamais. Tu hérites du Bouge de Bernard – une pompe à bière qui grince, quelques tables bancales et une cave où personne n'ose descendre – et tu en fais peu à peu un bar dont on parlera jusque dans les enfers.
+P.U.B. Idle est un jeu idle détendu de gestion de bar, un tycoon autour d'une taverne qui ne ferme jamais. Tu hérites du Bouge de Bernard – une pompe à bière qui grince, quelques tables bancales et une cave où personne n'ose descendre – et tu en fais peu à peu un bar dont on parlera jusque dans les enfers.
 
 Joue deux minutes dans le bus ou laisse le jeu de côté toute une journée. Ton personnel continue de servir pendant ton absence : à chaque retour, une caisse pleine t'attend.
 
@@ -49,7 +49,7 @@ JOUE À TA FAÇON
 • 12 langues
 
 POUR QUI ?
-Si tu aimes les jeux idle, les tycoons, la gestion de bar ou de restaurant et un peu d'humour noir, tu seras ici comme chez toi. Pas de stress, pas de pression – juste un bar qui s'améliore pendant que tu vis ta vie.
+Si tu aimes les jeux idle, les clickers, les tycoons et les jeux de gestion, tenir un bar, une taverne ou un restaurant et un peu d'humour noir, tu seras ici comme chez toi. Le jeu marche aussi hors ligne, sans internet. Pas de stress, pas de pression – juste un bar qui s'améliore pendant que tu vis ta vie.
 
 P.U.B. Idle est un tycoon idle en pixel art créé par un petit développeur indépendant tchèque. Nous lisons chaque avis et ajoutons du contenu avec des mises à jour régulières. Une idée pour le bar ? Dis-la-nous dans un avis.
 

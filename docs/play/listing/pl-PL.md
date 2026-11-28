@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Knajpa Tycoon
-SHORT: Zmień obskurną spelunę w legendarną knajpę. Lej piwo wampirom i samemu Cthulhu!
+SHORT: Symulator baru idle: lej piwo, zatrudniaj ekipę, zarabiaj offline. Też wampirom!
 FULL:
-P.U.B. Idle to spokojny idle tycoon o knajpie, która nigdy nie zamyka drzwi. Dziedziczysz Spelunę u Barana – jeden skrzypiący nalewak, parę chwiejnych stołów i piwnicę, do której nikt nie ma odwagi zejść – i krok po kroku zmieniasz ją w knajpę, o której będzie głośno nawet w zaświatach.
+P.U.B. Idle to spokojny idle tycoon i symulator baru o knajpie, która nigdy nie zamyka drzwi. Dziedziczysz Spelunę u Barana – jeden skrzypiący nalewak, parę chwiejnych stołów i piwnicę, do której nikt nie ma odwagi zejść – i krok po kroku zmieniasz ją w knajpę, o której będzie głośno nawet w zaświatach.
 
 Zagraj dwie minuty w autobusie albo zostaw grę na cały dzień. Twój personel leje piwo, gdy cię nie ma, więc za każdym razem wracasz do pełnej kasy.
 
@@ -49,7 +49,7 @@ GRAJ PO SWOJEMU
 • 12 języków
 
 DLA KOGO?
-Jeśli lubisz gry idle, tycoony, prowadzenie baru lub restauracji i odrobinę czarnego humoru, poczujesz się tu jak w domu. Bez stresu i bez presji – tylko knajpa, która staje się coraz lepsza, gdy ty żyjesz swoim życiem.
+Jeśli lubisz gry idle, klikery, tycoony i symulatory zarządzania, prowadzenie baru, tawerny lub restauracji i odrobinę czarnego humoru, poczujesz się tu jak w domu. Grasz też offline, bez internetu. Bez stresu i bez presji – tylko knajpa, która staje się coraz lepsza, gdy ty żyjesz swoim życiem.
 
 P.U.B. Idle to pikselowy idle tycoon od małego czeskiego niezależnego twórcy. Czytamy każdą recenzję i regularnie dodajemy nową zawartość. Masz pomysł na knajpę? Napisz go w recenzji.
 

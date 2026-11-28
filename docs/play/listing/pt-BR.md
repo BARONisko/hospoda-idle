@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Magnata do Bar
-SHORT: Faça de um boteco caído um bar lendário. Sirva cerveja a vampiros e Cthulhu!
+SHORT: Simulador de bar idle: sirva chope, contrate equipe, ganhe offline. E vampiros!
 FULL:
-P.U.B. Idle é um tycoon de bar idle e tranquilo sobre um bar que nunca fecha. Você herda o Boteco do Bento – uma torneira de chope que range, umas mesas bambas e um porão onde ninguém tem coragem de descer – e aos poucos transforma tudo num bar que vai dar o que falar até no submundo.
+P.U.B. Idle é um jogo idle tranquilo de gerenciar bar, um simulador e tycoon sobre uma taverna que nunca fecha. Você herda o Boteco do Bento – uma torneira de chope que range, umas mesas bambas e um porão onde ninguém tem coragem de descer – e aos poucos transforma tudo num bar que vai dar o que falar até no submundo.
 
 Jogue dois minutos no ônibus ou deixe o jogo de lado o dia inteiro. Sua equipe continua servindo enquanto você está fora, então sempre que você volta há um caixa cheio esperando.
 
@@ -49,7 +49,7 @@ JOGUE DO SEU JEITO
 • 12 idiomas
 
 PARA QUEM É?
-Se você curte jogos idle, tycoon, gerenciar bar ou restaurante e um pouco de humor ácido, vai se sentir em casa. Sem estresse e sem pressão – só um bar que fica melhor enquanto você vive a sua vida.
+Se você curte jogos idle, clicker, tycoon e simuladores de gerenciamento, cuidar de um bar, taverna ou restaurante e um pouco de humor ácido, vai se sentir em casa. Dá para jogar offline, sem internet. Sem estresse e sem pressão – só um bar que fica melhor enquanto você vive a sua vida.
 
 P.U.B. Idle é um tycoon idle em pixel art feito por um pequeno desenvolvedor independente tcheco. Lemos todas as avaliações e adicionamos conteúdo novo em atualizações regulares. Tem uma ideia para o bar? Conte para a gente numa avaliação.
 

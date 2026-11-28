@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Kneipen-Tycoon
-SHORT: Von der Spelunke zur legendären Kneipe: Zapf Bier für Vampire und Cthulhu!
+SHORT: Idle Kneipen-Simulator: Zapf Bier, stell Personal ein, verdien offline. Vampire!
 FULL:
-P.U.B. Idle ist ein entspanntes Idle-Kneipen-Tycoon über eine Kneipe, die nie schließt. Du erbst Bernds Spelunke – einen quietschenden Zapfhahn, ein paar wacklige Tische und einen Keller, in den sich niemand traut – und machst daraus nach und nach eine Kneipe, von der man sogar in der Unterwelt spricht.
+P.U.B. Idle ist ein entspanntes Idle-Tycoon und Kneipen-Simulator über eine Bar, die nie schließt. Du erbst Bernds Spelunke – einen quietschenden Zapfhahn, ein paar wacklige Tische und einen Keller, in den sich niemand traut – und machst daraus nach und nach eine Kneipe, von der man sogar in der Unterwelt spricht.
 
 Spiel zwei Minuten im Bus oder lass das Spiel einen ganzen Tag liegen. Dein Personal zapft weiter, während du weg bist – wenn du zurückkommst, wartet eine volle Kasse auf dich.
 
@@ -49,7 +49,7 @@ SPIEL, WIE DU WILLST
 • 12 Sprachen
 
 FÜR WEN IST ES?
-Wenn du Idle-Spiele, Tycoon-Spiele, Kneipen- oder Restaurant-Management und ein bisschen schwarzen Humor magst, fühlst du dich hier wie zu Hause. Kein Stress, kein Druck – nur eine Kneipe, die immer besser wird, während du dein Leben lebst.
+Wenn du Idle-Spiele, Clicker, Tycoon- und Wirtschaftssimulationen, Kneipen-, Bar- oder Restaurant-Management und ein bisschen schwarzen Humor magst, fühlst du dich hier wie zu Hause. Das Spiel läuft auch offline ohne Internet. Kein Stress, kein Druck – nur eine Kneipe, die immer besser wird, während du dein Leben lebst.
 
 P.U.B. Idle ist ein Pixel-Art-Idle-Tycoon von einem kleinen tschechischen Indie-Entwickler. Wir lesen jede Bewertung und bringen regelmäßig Updates mit neuen Inhalten. Hast du eine Idee für die Kneipe? Schreib sie in eine Bewertung.
 

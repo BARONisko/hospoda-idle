@@ -1,7 +1,7 @@
-TITLE: P.U.B. Idle – Pajzl Tycoon
-SHORT: Udělej z pajzlu legendární hospodu. Toč pivo upírům i samotnému Cthulhu!
+TITLE: P.U.B. Idle: Hospoda Tycoon
+SHORT: Idle hospoda tycoon: toč pivo, najímej personál a vydělávej i offline. I upírům!
 FULL:
-P.U.B. Idle je pohodový idle tycoon o hospodě, která nikdy nezavírá. Zdědíš Pajzl u Berana – jednu rozvrzanou pípu, pár rozviklaných stolů a sklep, kam se nikdo neodváží – a postupně z něj uděláš hospodu, o které se bude vyprávět i v podsvětí.
+P.U.B. Idle je pohodový idle tycoon a simulátor hospody, která nikdy nezavírá. Zdědíš Pajzl u Berana – jednu rozvrzanou pípu, pár rozviklaných stolů a sklep, kam se nikdo neodváží – a postupně z něj uděláš hospodu, o které se bude vyprávět i v podsvětí.
 
 Hraj dvě minuty v tramvaji, nebo hru nech celý den ležet. Personál toční pivo, i když zrovna nehraješ, takže se pokaždé vrátíš k plné kase.
 
@@ -49,7 +49,7 @@ HRAJ PO SVÉM
 • 12 jazyků
 
 PRO KOHO TO JE
-Jestli máš rád idle hry, tycoony, budování hospody nebo restaurace a trochu černého humoru, budeš tu jako doma. Žádný stres, žádný tlak – jen hospoda, která se lepší, zatímco ty žiješ svůj život.
+Jestli máš rád idle hry, klikačky, tycoony a budovatelské simulátory, vedení hospody, baru nebo restaurace a trochu černého humoru, budeš tu jako doma. Hraje se i offline bez internetu. Žádný stres, žádný tlak – jen hospoda, která se lepší, zatímco ty žiješ svůj život.
 
 P.U.B. Idle je pixelartový idle tycoon od malého českého nezávislého vývojáře. Čteme každou recenzi a v pravidelných aktualizacích přidáváme nový obsah. Máš nápad pro hospodu? Napiš ho do recenze.
 

@@ -1,7 +1,7 @@
-TITLE: P.U.B. Idle – Dive Bar Tycoon
-SHORT: Idle bar tycoon: turn a shabby dive into a legendary pub for vampires & Cthulhu
+TITLE: P.U.B. Idle: Pub & Bar Tycoon
+SHORT: Idle pub & bar tycoon: pour beer, hire staff, earn offline. Even from vampires!
 FULL:
-P.U.B. Idle is a relaxed idle bar tycoon about a pub that never closes. You inherit Barney's Dive – one squeaky beer tap, a few wobbly tables and a cellar nobody dares to enter – and slowly turn it into a pub they talk about even in the underworld.
+P.U.B. Idle is a relaxed idle pub tycoon and bar management simulator about a tavern that never closes. You inherit Barney's Dive – one squeaky beer tap, a few wobbly tables and a cellar nobody dares to enter – and slowly turn it into a pub they talk about even in the underworld.
 
 Play for two minutes on the bus or leave the game for a whole day. Your staff keep pouring beer while you are away, so every time you come back there is a full cash box waiting for you.
 
@@ -49,7 +49,7 @@ PLAY YOUR WAY
 • 12 languages
 
 WHO IS IT FOR
-If you enjoy idle games, tycoon games, bar or restaurant management and a bit of dark humour, you will feel at home here. No stress, no pressure – just a pub that keeps getting better while you live your life.
+If you enjoy idle games, incremental clickers, tycoon and management simulators, running a bar, tavern or restaurant and a bit of dark humour, you will feel at home here. It plays offline too, no Wi-Fi needed. No stress, no pressure – just a pub that keeps getting better while you live your life.
 
 P.U.B. Idle is a pixel-art idle tycoon made by a small Czech indie developer. We read every review and keep adding new content with regular updates. If you have an idea for the pub, tell us in a review.
 

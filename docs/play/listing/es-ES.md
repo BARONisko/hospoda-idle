@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Tycoon de Bares
-SHORT: Convierte un antro en un bar de leyenda. ¡Sirve cerveza a vampiros y a Cthulhu!
+SHORT: Simulador de bar idle: sirve cerveza, contrata equipo, gana offline. ¡Vampiros!
 FULL:
-P.U.B. Idle es un tycoon de bares idle y relajado sobre un bar que nunca cierra. Heredas El Antro de Bernardo – un grifo que chirría, unas cuantas mesas cojas y un sótano al que nadie se atreve a bajar – y poco a poco lo conviertes en un bar del que se hablará hasta en el inframundo.
+P.U.B. Idle es un tycoon idle y relajado, un simulador de bar sobre una taberna que nunca cierra. Heredas El Antro de Bernardo – un grifo que chirría, unas cuantas mesas cojas y un sótano al que nadie se atreve a bajar – y poco a poco lo conviertes en un bar del que se hablará hasta en el inframundo.
 
 Juega dos minutos en el autobús o deja el juego un día entero. Tu personal sigue sirviendo cerveza mientras no estás, así que cada vez que vuelves te espera una caja llena.
 
@@ -49,7 +49,7 @@ JUEGA A TU MANERA
 • 12 idiomas
 
 ¿PARA QUIÉN ES?
-Si te gustan los juegos idle, los tycoon, gestionar un bar o un restaurante y un poco de humor negro, aquí te sentirás como en casa. Sin estrés ni presiones: solo un bar que mejora mientras tú vives tu vida.
+Si te gustan los juegos idle, los clickers, los tycoon y simuladores de gestión, llevar un bar, una taberna o un restaurante y un poco de humor negro, aquí te sentirás como en casa. También se juega offline, sin internet. Sin estrés ni presiones: solo un bar que mejora mientras tú vives tu vida.
 
 P.U.B. Idle es un tycoon idle en pixel art creado por un pequeño desarrollador independiente checo. Leemos todas las reseñas y añadimos contenido nuevo con actualizaciones periódicas. ¿Tienes una idea para el bar? Cuéntanosla en una reseña.
 

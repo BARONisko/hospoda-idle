@@ -1,7 +1,7 @@
 TITLE: P.U.B. Idle: Meyhane Patronu
-SHORT: Köhne batakhaneyi efsane meyhaneye çevir. Vampirlere ve Cthulhu'ya bira sun!
+SHORT: Idle bar simülasyonu: bira doldur, personel tut, çevrimdışı kazan. Vampirler de!
 FULL:
-P.U.B. Idle, hiç kapanmayan bir meyhane hakkında rahat bir idle meyhane patronu oyunu. Beran'ın Batakhanesi sana kalıyor – gıcırdayan tek bir bira musluğu, birkaç sallanan masa ve kimsenin inmeye cesaret edemediği bir mahzen – ve onu adım adım yeraltı dünyasında bile konuşulan bir meyhaneye dönüştürüyorsun.
+P.U.B. Idle, hiç kapanmayan bir meyhane hakkında rahat bir idle bar işletme simülasyonu ve tycoon oyunu. Beran'ın Batakhanesi sana kalıyor – gıcırdayan tek bir bira musluğu, birkaç sallanan masa ve kimsenin inmeye cesaret edemediği bir mahzen – ve onu adım adım yeraltı dünyasında bile konuşulan bir meyhaneye dönüştürüyorsun.
 
 Otobüste iki dakika oyna ya da oyunu bütün gün kenara bırak. Sen yokken personelin bira doldurmaya devam eder, her döndüğünde seni dolu bir kasa bekler.
 
@@ -49,7 +49,7 @@ KENDİ TARZINDA OYNA
 • 12 dil
 
 KİMLER İÇİN?
-Idle oyunları, tycoon oyunlarını, bar ya da restoran işletmeyi ve biraz kara mizahı seviyorsan burada kendini evinde hissedeceksin. Stres yok, baskı yok – sen hayatını yaşarken gittikçe güzelleşen bir meyhane var.
+Idle oyunları, tıklama (clicker) oyunlarını, tycoon ve işletme simülasyonlarını, bar, taverna ya da restoran işletmeyi ve biraz kara mizahı seviyorsan burada kendini evinde hissedeceksin. İnternetsiz, çevrimdışı da oynanır. Stres yok, baskı yok – sen hayatını yaşarken gittikçe güzelleşen bir meyhane var.
 
 P.U.B. Idle, küçük bir Çek bağımsız geliştiricinin piksel sanatlı idle tycoon oyunudur. Her yorumu okuyor ve düzenli güncellemelerle yeni içerik ekliyoruz. Meyhane için bir fikrin mi var? Yorumda yaz.
 
