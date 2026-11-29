@@ -1714,5 +1714,14 @@
  "plná hospoda, VIP host, truhla": "満杯の酒場、VIP客、宝箱",
  "odměna: 5 krígel": "報酬:5 ジョッキ",
  "odměna: coins": "報酬:coins",
- "Časoskok se nepočítá do ligy ani do žebříčku.": "タイムスキップはリーグとランキングには加算されません。"
+ "Časoskok se nepočítá do ligy ani do žebříčku.": "タイムスキップはリーグとランキングには加算されません。",
+ "Vánoční punč": "クリスマスパンチ",
+ "{a} / {b} h tvého výdělku": "あなたの稼ぎ {a} / {b} 時間",
+ "Všechno vypito!": "全部飲み干した！",
+ "Vánoční punč začal! Najdeš ho v Úkolech.": "クリスマスパンチ開始！タスクで確認しよう。",
+ "Vánoční punč: odměna čeká v Úkolech!": "クリスマスパンチ：タスクに報酬が届いています！",
+ "vánoční stromek napořád": "クリスマスツリー（ずっと残る）",
+ "{h} h kostí": "骨 {h} 時間分",
+ "Vánoční punč: {r}": "クリスマスパンチ：{r}",
+ "Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.": "店が稼ぐほど鍋が満ちる。みんな自分のペースで。"
 }

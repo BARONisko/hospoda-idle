@@ -242,6 +242,43 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     s.d.run = run0; s.d.skipRun = sk0; s.d.gems = g0;
     return r;
   }));
+  // Vánoční punč: body = sekundy vlastního výdělku, milníky, vyzvednutí, okno
+  const pu = await p.evaluate(async () => {
+    const P = await import('/src/core/punch.ts'), s = game.scene.getScene('Pub'), bad = [];
+    const st = P.punchSync(undefined, 'xmas2026');
+    P.punchAdd(st, 3600 * 50, 50); // hodina výdělku slabého hráče
+    const st2 = P.punchSync(undefined, 'xmas2026');
+    P.punchAdd(st2, 3600 * 5e12, 5e12); // hodina výdělku silného hráče
+    if (st.s !== 3600 || st2.s !== 3600) bad.push('slabý a silný nejdou stejně');
+    if (!P.punchCan(st, 0) || P.punchCan(st, 1) || P.punchNext(st).i !== 1) bad.push('milník 1');
+    if (!P.punchClaim(st, 0) || P.punchClaim(st, 0) || P.punchAny(st)) bad.push('dvojí vyzvednutí');
+    P.punchAdd(st, 1e30, 1); if (st.s !== 3600 + P.PUNCH_GAIN_CAP_S) bad.push('strop jednoho připsání');
+    P.punchAdd(st, 5, 0); P.punchAdd(st, -5, 1); P.punchAdd(st, NaN, 1); if (st.s !== 3600 + P.PUNCH_GAIN_CAP_S) bad.push('nula/NaN');
+    for (let i = 0; i < 40; i++) P.punchAdd(st, 1e30, 1);
+    if (st.s !== P.PUNCH_MAX_H * 3600 || P.punchNext(st) !== null || P.punchReached(st) !== P.PUNCH.length) bad.push('konec');
+    if (P.punchSync(st, 'xmas2027').s !== 0 || P.punchSync(st, 'xmas2026') !== st) bad.push('ročník');
+    // ve hře: mimo Vánoce nic; o Vánocích výdělek plní kotlík, odměna se připíše jednou a sama se nepočítá
+    const keep = JSON.stringify(s.d);
+    if (s.punchOn()) bad.push('běží mimo Vánoce');
+    s.gain(1e6); if (s.d.punch) bad.push('sbírá mimo Vánoce');
+    s.punchOn = () => true;
+    s.d.punch = undefined; s.punchRateAt = -1e9;
+    s.gain(s.hoursIncome(1.01));
+    const h = P.punchHours(s.punch());
+    if (!(h >= 1 && h < 1.1)) bad.push('hodina výdělku = ' + h);
+    if (!s.alertRaw('tasks')) bad.push('tečka u Úkolů');
+    s.punchWin(); const n = s.awayObjs.length; if (n < 20) bad.push('okno ' + n);
+    const g0 = s.d.gems ?? 0; s.punchTake(0); s.punchTake(0);
+    if ((s.d.gems ?? 0) - g0 !== P.PUNCH[0].rew.gems) bad.push('odměna 1');
+    s.punch().s = 4 * 3600; const s0 = s.punch().s, c0 = s.d.coins; s.punchTake(1);
+    if (!(s.d.coins > c0) || s.punch().s !== s0) bad.push('odměna v coins se počítá do punče');
+    s.punch().s = 150 * 3600; s.punchTake(6); if (!s.d.xtree) bad.push('stromek');
+    for (let i = 0; i < 7; i++) s.punchTake(i);
+    if (P.punchAny(s.punch()) || s.punch().got.length !== 7) bad.push('vše vyzvednuto');
+    s.awayObjs.forEach((o) => o.destroy()); s.awayObjs = []; delete s.punchOn; s.d = Object.assign(s.d, JSON.parse(keep)); for (const k of ['punch', 'xtree']) if (!(k in JSON.parse(keep))) delete s.d[k];
+    return bad;
+  });
+  ok('vánoční punč: body ve vlastním výdělku, milníky, odměny' + (pu.length ? ' – ' + pu.join(', ') : ''), pu.length === 0);
   // 5i0) krígly: utracené dál dávají bonus výdělku (hospoda 72)
   ok('krígly: utracené dál dávají bonus', await S(p, (s) => {
     s.d.krigle = 1000; s.d.kSpent = 0;

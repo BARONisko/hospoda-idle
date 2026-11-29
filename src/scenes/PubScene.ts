@@ -6876,10 +6876,11 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     return '🎄 ' + (nx ? `${Math.floor(punchHours(st) * 10) / 10} / ${nx.h} h` : `${PUNCH_MAX_H} h ✓`);
   }
   private punchRate = 0;
+  private punchMute = false;
   private punchRateAt = -1e9;
   /** výdělek → body eventu (výdělek za sekundu se přepočítá nejvýš 1× za sekundu) */
   private punchGain(n: number) {
-    if (!this.punchOn()) return;
+    if (this.punchMute || !this.punchOn()) return;
     if (this.time.now - this.punchRateAt > 1000) {
       this.punchRateAt = this.time.now;
       const p0 = this.d.pubs[0];
@@ -6907,7 +6908,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     if (!r0) return sfx.error();
     const r = this.punchRewFix(r0);
     this.d.gems = (this.d.gems ?? 0) + (r.gems ?? 0);
-    if (r.coinsH) this.gain(this.hoursIncome(r.coinsH));
+    // odměna v coins se do punče sama nepočítá (jinak by event krmil sám sebe)
+    if (r.coinsH) (this.punchMute = true), this.gain(this.hoursIncome(r.coinsH)), (this.punchMute = false);
     // zk-ok: punč: r prošlo punchRewFix (bez Kostnice coins)
     if (r.bonesH) this.d.bones = (this.d.bones ?? 0) + Math.max(10, Math.round(this.bonesPerSec() * 3600 * r.bonesH));
     if (r.decor) {
