@@ -317,6 +317,18 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     s.d.title = 'league'; s.openShop('league', false);
     if (!s.shopObjs.some((o) => o.type === 'Text' && o.text === TT.titleText('league'))) bad.push('Liga neukazuje titul');
     s.ktab = 0; s.closeShop();
+    // portrét v horní liště: jen s odemčeným Hostinským, ťuknutí otevře Profil, coins se nepřekrývají s portrétem ani s diamanty
+    s.d.tut = -1; s.refresh();
+    if (!s.faceUi?.zone.visible || s.coinIcon.visible) bad.push('portrét není vidět');
+    else {
+      s.d.coins = 999.99e30; s.refresh();
+      const cb = s.coinsText.getBounds();
+      if (cb.x < 70 || (s.gemLeft && cb.right > s.gemLeft)) bad.push('coins přes portrét nebo diamanty ' + Math.round(cb.x) + '–' + Math.round(cb.right));
+      s.faceUi.zone.emit('pointerdown'); if (s.tab !== 'keeper' || s.ktab !== 4) bad.push('portrét neotevřel Profil');
+      s.ktab = 0; s.closeShop();
+    }
+    s.tileLock = () => 'zamčeno'; s.refresh(); if (s.faceUi?.zone.visible || !s.coinIcon.visible) bad.push('portrét u nováčka');
+    s.tileLock = () => null;
     s.punchOn = () => true; s.santaOn = () => !s.d.titles.includes('santa2026'); s.night = false;
     s.santaT = 0; s.xvTick(0.1); if (s.xv?.kind !== 'santa') bad.push('Santa nepřišel');
     else { const g0 = s.d.gems ?? 0, sp = s.xv.spr; s.xvTap(0, sp.x, sp.y - 8); if (s.d.title !== 'santa2026' || !s.d.titles.includes('santa2026') || (s.d.gems ?? 0) - g0 !== TT.SANTA_GEMS) bad.push('Santa nenadělil'); }

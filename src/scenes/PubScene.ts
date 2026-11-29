@@ -533,6 +533,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     this.goalKey = '';
     this.gemUi = undefined;
     this.gemKey = '';
+    this.faceUi = undefined;
     this.qUi = this.styleSign = this.chestHud = this.chestBg = this.vipBar = this.vipSpr = this.brewBar = this.brewTxt = undefined;
     this.scrollBar = this.hint = this.hygBtn = undefined;
     this.signBot = this.signLeft = 0;
@@ -7787,7 +7788,42 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     bot(y + h, cx - w / 2);
   }
 
+  // portrét hostinského v horní liště (Petr 29. 11.: profil vlevo nahoře; varianta 3 – portrét s úrovní, coins hned vedle).
+  // Ukáže se, až je odemčený Hostinský (do té doby tam je mince, ať nováček nemá další tlačítko); ťuknutí otevře Profil.
+  faceUi?: { g: Phaser.GameObjects.Graphics; spr: Phaser.GameObjects.Sprite; lv: Phaser.GameObjects.Text; zone: Phaser.GameObjects.Zone };
+  private faceDraw() {
+    const on = (this.d.tut ?? -1) < 0 && !this.tileLock('keeper');
+    this.coinIcon.setVisible(!on);
+    this.coinsText.setX(on ? 74 : 62);
+    this.rateText.setX(on ? 76 : 64);
+    if (!on) {
+      if (this.faceUi) Object.values(this.faceUi).forEach((o) => o.setVisible(false));
+      return;
+    }
+    if (!this.faceUi) {
+      const g = this.add.graphics().setDepth(101);
+      g.fillStyle(col('gold')).fillRoundedRect(6, 4, 58, 56, 10).fillStyle(col('dusk')).fillRoundedRect(9, 7, 52, 50, 8);
+      // hlava a ramena hostinského (výřez ze snímku 16×16)
+      const spr = this.add.sprite(3, 3, 'player', 0).setOrigin(0).setScale(4).setCrop(2, 1, 12, 12).setDepth(102);
+      g.fillStyle(col('ink')).fillRoundedRect(36, 38, 34, 24, 7);
+      const lv = this.add.text(53, 50, '', txt(18, PAL.gold)).setOrigin(0.5).setDepth(103);
+      const zone = this.add.zone(0, 0, 70, TOP - 3).setOrigin(0).setDepth(104).setInteractive({ useHandCursor: true });
+      zone.on('pointerdown', () => {
+        if (this.awayObjs.length || this.guideCur) return;
+        sfx.click();
+        this.ktab = 4;
+        this.ktInfo = false;
+        this.openShop('keeper', false);
+      });
+      this.faceUi = { g, spr, lv, zone };
+    }
+    Object.values(this.faceUi).forEach((o) => o.setVisible(true));
+    this.faceUi.lv.setText(String(this.d.klvl ?? 1));
+    this.faceUi.lv.setScale(Math.min(1, 28 / this.faceUi.lv.width));
+  }
+
   private refresh() {
+    this.faceDraw();
     const total = this.d.pubs.reduce((a, p) => a + this.rate(p), 0);
     this.coinsText.setText(`${big(this.d.coins)} coins`);
     // horní lišta (návrh B): coins až k poli s diamanty
