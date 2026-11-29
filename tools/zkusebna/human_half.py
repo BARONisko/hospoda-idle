@@ -416,6 +416,11 @@ def cmd_score(run):
         for r in K["results"]:
             L.append(f"- {'✓' if r['ok'] else '✗'} {r['code']} {r['name']}" + (f" – {'; '.join(r['detail'][:4])}" if r["detail"] else ""))
         L.append("")
+        L += ["### Nové otázky „Co když…?“ (K13)", "",
+              "Zkušebna si klade otázky z os v `tools/zkusebna/otazky.mjs` (OSY: jazyk, displej, hospody, noc, pokrok, lišta, truhla, styl, okno, nápis, událost);",
+              "výsledky v `otazky.md`. Po prohlédnutí snímků napiš do `review/otazky-navrh.md` aspoň 5 NOVÝCH okolností, které osy ještě nemají",
+              "a na kterých by se hra mohla rozbít (např. „rozjezd po hygieně běží“, „otevřená truhla v Menu“, „dlouhé jméno hospody“).",
+              "Každou jako: osa – hodnota – jak ji ve hře nastavit (funkce PubScene) – co by se mohlo pokazit. Další běh je přidá do OSY.", ""]
     L += ["## Spočítaná čísla (nepřebírej je jako známky, slouží jako kontext)", "", "| Kód | Kritérium | Hodnota | Dobře | Špatně | Známka | Poznámka |", "|---|---|---|---|---|---|---|"]
     for r in table:
         L.append(f"| {r['code']} | {r['name']} | {fmt(r['value'], r['unit'])} | {r['good']} | {r['bad']} | {fmt(r['score'])} | {r['note']} |")

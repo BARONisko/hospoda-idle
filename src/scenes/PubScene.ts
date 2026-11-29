@@ -1116,11 +1116,24 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   private ntfNext() {
     if (this.ntfBusy > Date.now()) return;
+    // otevřené okno / panel průvodce: nápis počká, až se zavře (Zkušebna K13: „Nájezd žab!“ ležel přes tlačítko Dál
+    // na ceduli „Padla noc“, „Hostinský úroveň…“ přes obsah Menu a Úkolů). Za okna mezitím nezestárne; průvodce může
+    // čekat na hráče dlouho, tak tam platí obvyklých 10 s
+    if (this.shopObjs.length || this.awayObjs.length) {
+      for (const x of this.ntfQ) x.at = Date.now();
+      return;
+    }
+    if (this.guideObjs.length) {
+      this.ntfQ = this.ntfQ.filter((x) => Date.now() - (x.at ?? 0) < 10000);
+      return;
+    }
     // co čeká přes 10 s, už je staré – zahodit
     this.ntfQ = this.ntfQ.filter((x) => Date.now() - (x.at ?? 0) < 10000);
     const n = this.ntfQ.shift();
     if (!n) return;
-    this.ntfBusy = Date.now() + (n.k === 'mile' ? 2000 : n.k === 'darts' ? 2600 : 1900);
+    // fronta pustí další až po zmizení předchozího: horní nápis svítí 0,26 + 2,8 + 0,6 s (Zkušebna K13 „dva nápisy po sobě“:
+    // dřív se další pustil po 1,9 s a ležel přes ještě viditelný horní nápis)
+    this.ntfBusy = Date.now() + (n.k === 'mile' ? 2000 : n.k === 'darts' ? 2600 : n.top ? 3500 : 1950);
     if (n.run) return n.run();
     this.bannerRaw(n.text, n.top);
   }
@@ -1154,12 +1167,26 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     // Zkušebna H3: horní nápis (pokyn k události) na tmavém podkladu a déle – dřív splýval s barem a zmizel za 2 s
     if (top) tx.setBackgroundColor('rgba(20,16,28,0.82)').setPadding(14, 6, 14, 6);
     tx.setScale(Math.min(1, (top ? half * 2 : W - 24) / tx.width));
+    if (!top) {
+      // prostřední nápis: se 3 hospodami a pruhem VIP sjede truhla až k půlce hospody → nápis pod ni (Zkušebna K13)
+      const ch = this.chestHud?.img.visible ? this.chestHud.img.getBounds() : null;
+      const hh = tx.displayHeight / 2;
+      if (ch && tx.y - hh < ch.bottom && tx.y + hh > ch.y && tx.x + tx.displayWidth / 2 > ch.x) tx.y = ch.bottom + 8 + hh;
+    }
     if (top) {
       // přibude-li nahoře řádek (pruh VIP hosta), nápis uhne dolů s ním
       const follow = () => {
         const o = off();
         if (o > off0) tx.y += o - off0;
         off0 = Math.max(off0, o);
+        // truhla / cedule stylu se ukázala až po nápisu (konec návodu, nový den, nový styl) → nápis uhne pod ně (Zkušebna K13)
+        if (!tx.active) return;
+        const B = tx.getBounds();
+        const ch2 = this.chestHud?.img.visible ? this.chestHud.img.getBounds() : null;
+        let low = 0;
+        if (ch2 && B.right > ch2.x && B.x < ch2.right && B.bottom > ch2.y && B.y < ch2.bottom) low = ch2.bottom + 10;
+        if (this.signBot > 0 && B.right > this.signLeft && B.y < this.signBot && B.bottom > this.signBot - 34) low = Math.max(low, this.signBot + 10);
+        if (low > tx.y) tx.y = low;
       };
       this.events.on('update', follow);
       tx.once('destroy', () => this.events.off('update', follow));
@@ -6468,6 +6495,16 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   update(_t: number, dms: number) {
     if (this.brewTutAt && Date.now() > this.brewTutAt) this.brewTutNext();
     if (this.ntfQ.length) this.ntfNext();
+    const winNow = this.shopObjs.length > 0 || this.awayObjs.length > 0;
+    if (this.guideCur && this.guideWin !== winNow) this.guideShow();
+    // otevřelo se okno → nápisy, které zrovna svítí, rychle zmizí (Zkušebna K13: „Rvačka!“ ležel přes Menu)
+    if (winNow && !this.winWas)
+      for (const o of this.children.list)
+        if (o instanceof Phaser.GameObjects.Text && (o.depth === 450 || o.depth === 465) && o.active && o.alpha > 0.3) {
+          this.tweens.killTweensOf(o);
+          this.tweens.add({ targets: o, alpha: 0, duration: 120, onComplete: () => o.destroy() });
+        }
+    this.winWas = winNow;
     const dt = Math.min(dms / 1000, 0.25);
     this.rekoTick();
     this.comboT -= dt;
@@ -7561,6 +7598,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   guideObjs: Phaser.GameObjects.GameObject[] = [];
   guideFollow: (() => void) | null = null;
   guideCur: { id: string; i: number } | null = null;
+  /** bylo při posledním vykreslení průvodce otevřené okno (po zavření / otevření se cedule překreslí) */
+  guideWin = false;
+  /** bylo v minulém snímku otevřené okno */
+  winWas = false;
   /** další novinka v menu nejdřív v (ms) – pauza mezi nimi */
   guideGapUntil = 0;
 
@@ -7696,11 +7737,14 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const steps = this.guideSteps(g.id), st = steps[g.i];
     if (!st) return this.guideEnd();
     const D = 440;
-    // velká cedule jen na hlavní obrazovce – v otevřeném menu jen šipka
-    const bare = !st.head || (this.shopObjs.length > 0 && st.done !== 'ok');
+    // velká cedule jen na hlavní obrazovce – v otevřeném okně jen šipka. Cedule s „Dál“ (Padla noc, Hospody běží naráz…)
+    // počká skrytá, až se okno zavře (Zkušebna K13: ležela přes nadpis a křížek otevřeného Obchodu a Nastavení)
+    const win = this.shopObjs.length > 0 || this.awayObjs.length > 0;
+    this.guideWin = win;
+    const bare = !st.head || win;
     // cíl nahoře (Menu, záložky hospod) → šipka míří nahoru, cedule o kus níž, ať ji šipka nepřekryje
     const r0 = st.at?.();
-    const by = st.done === 'tip' ? PUB_BOT + 30 : this.pubTop() + 16 + (r0 && r0[1] < TOP + TABH ? 80 : 0);
+    const by = st.done === 'tip' ? PUB_BOT + 30 : this.pubTop() + 16 + this.qOff() + (r0 && r0[1] < TOP + TABH ? 80 : 0);
     const hd = this.add.text(W / 2, by + 6, st.head, txt(42, PAL.gold)).setOrigin(0.5, 0).setDepth(D + 1);
     hd.setScale(Math.min(1, (W - 110) / hd.width));
     const tx = this.add.text(W / 2, by + 56, st.text, { fontFamily: 'Arial, Helvetica, sans-serif', fontStyle: 'bold', fontSize: '22px', color: PAL.white, align: 'center', wordWrap: { width: W - 90 } }).setOrigin(0.5, 0).setDepth(D + 1);
@@ -7715,6 +7759,15 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const box = this.add.graphics().setDepth(D);
     if (bare) objs.forEach((o) => (o as Phaser.GameObjects.Text).setVisible(false));
     else {
+      // nápis, který zrovna svítí pod cedulí průvodce, rychle zmizí (Zkušebna K13: „Nájezd žab!“ ležel přes tlačítko Dál)
+      for (const o of this.children.list)
+        if (o instanceof Phaser.GameObjects.Text && o.depth === 450 && o.active) {
+          const b = o.getBounds();
+          if (b.bottom > by - 12 && b.y < by - 12 + bh) {
+            this.tweens.killTweensOf(o);
+            this.tweens.add({ targets: o, alpha: 0, duration: 150, onComplete: () => o.destroy() });
+          }
+        }
       box.fillStyle(col('ink'), 0.96).fillRoundedRect(40, by - 12, W - 80, bh, 12);
       box.lineStyle(4, col('gold')).strokeRoundedRect(40, by - 12, W - 80, bh, 12);
     }
