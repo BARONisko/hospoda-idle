@@ -186,7 +186,7 @@ async function ask(c, idx) {
     localStorage.setItem('pubidle_lang', l);
   }, c.jazyk);
   const q = `?pubs=${c.hospody}&night=${c.noc === 'noc' ? 1 : 0}${c.udalost !== 'zadna' ? `&ev=${c.udalost}` : ''}`;
-  await p.goto(URL0 + q);
+  await p.goto(URL0 + q + (process.env.ZK_SEASON ? (q.includes('?') ? '&' : '?') + 'season=' + process.env.ZK_SEASON : '')); // ZK_SEASON=xmas: otázky i se sezónou
   await p.waitForFunction(() => window.game?.scene?.getScene('Pub')?.d && window.game.scene.getScene('Pub').views?.length, null, { timeout: 20000 });
   await p.waitForTimeout(c.udalost !== 'zadna' ? 1200 : 500);
   const S = (fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON.stringify(arg ?? null)})`);
