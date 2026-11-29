@@ -279,6 +279,19 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     return bad;
   });
   ok('vánoční punč: body ve vlastním výdělku, milníky, odměny' + (pu.length ? ' – ' + pu.join(', ') : ''), pu.length === 0);
+  // horní nápis nesmí ležet v řádku úkolu, ani když je lišta úkolu zrovna schovaná (po vyzvednutí úkolu se hned vrátí), ani přes ceduli stylu a truhlu
+  ok('nápis nahoře: pod lištou úkolu, mimo ceduli stylu a truhlu', await S(p, (s) => {
+    const q = s.qVis, hw = s.hygW; s.qVis = false; s.hygW = 0;
+    s.bannerRaw('Hostinský úroveň 12! +1 bod dovedností a +5 💎', true);
+    s.qVis = q; s.hygW = hw;
+    const tx = s.children.list.filter((o) => o.type === 'Text' && o.depth === 450).pop(), B = tx.getBounds();
+    const pillBot = s.pubTop() + 8 + 46;
+    const ch = s.chestHud?.img.visible ? s.chestHud.img.getBounds() : null;
+    const hit = (Z) => Math.min(B.right, Z.right) > Math.max(B.x, Z.x) && Math.min(B.bottom, Z.bottom) > Math.max(B.y, Z.y);
+    const r = B.y >= pillBot + 20 && !(ch && hit(ch)) && !(s.signBot > 0 && B.right > s.signLeft && B.y < s.signBot);
+    tx.destroy();
+    return r;
+  }));
   // 5i0) krígly: utracené dál dávají bonus výdělku (hospoda 72)
   ok('krígly: utracené dál dávají bonus', await S(p, (s) => {
     s.d.krigle = 1000; s.d.kSpent = 0;
