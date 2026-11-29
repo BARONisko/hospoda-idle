@@ -7305,6 +7305,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     return DECOR.find((x) => x.id === id)?.frame ?? XDECO.find((x) => x.id === id)?.items[0]?.frame ?? '';
   }
   /** kde která ozdoba naposledy stála (id → místo), ať se při změně přestaví jen to, co se pohnulo */
+  /** místa a druhy ozdob pro kontroly Zkušebny (v sestavené hře nejde modul načíst zvlášť) */
+  readonly decorDef = { DSLOTS, DKIND };
   decoAt: Record<string, number> = {};
   /** ukáže ozdoby podle 5 míst (všechny hospody), čepici hostinského i na portrétu */
   xdecoApply() {
