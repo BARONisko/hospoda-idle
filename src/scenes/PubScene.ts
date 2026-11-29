@@ -1058,7 +1058,9 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   }
 
   private milestoneFx(i: number, def: StationDef, lvl: number) {
-    const cx = W / 2, cy = TOP + VIEW_H / 2;
+    // velký nápis až pod lištou úkolu, cedulí stylu a truhlou (Zkušebna K12: se třemi hospodami ležel přes truhlu)
+    const ch = this.chestHud?.img.visible ? this.chestHud.img.getBounds().bottom : 0;
+    const cx = W / 2, cy = Math.max(TOP + VIEW_H / 2, Math.max(this.pubTop() + this.qOff(), this.signBot, ch) + 64);
     rays(this, cx, cy);
     bigText(this, cx, cy - 20, t('ÚROVEŇ {n}!', { n: lvl }), t('{s}: výdělek ×2!', { s: STATION_NAMES[this.d.pubs[i].act][def.id] }));
     confetti(this, cx, cy + 40, 70);
@@ -1112,17 +1114,36 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     sfx.fanfare();
     // vždy uprostřed výhledu hospody (kamera skryté hospody mohla mít nesmyslný rámeček → nápis vlevo nahoře)
     // a dlouhý text se zalomí a zmenší, aby nepřetekl mimo obrazovku
+    // horní nápis: vždy pod řádkem úkolu (i když je lišta úkolu zrovna schovaná – po vyzvednutí úkolu se za chvilku vrátí
+    // a nápis pak ležel těsně pod ní, Petr 29. 11.) a vedle cedule stylu a truhly vpravo, jinak až pod nimi
+    const off = () => Math.max(this.qOff(), PILL_H + 8);
+    let off0 = off(), half = W / 2 - 76, y0 = this.pubTop() + 40 + off0;
+    if (top) {
+      const ch = this.chestHud?.img.visible ? this.chestHud.img.getBounds() : null;
+      const sign = this.signBot > 0;
+      const right = Math.min(sign ? this.signLeft : W, ch ? ch.x : W) - 12 - W / 2;
+      if (right >= 190) half = Math.min(half, right);
+      else y0 = Math.max(y0, (sign ? this.signBot : 0) + 10, ch ? ch.bottom + 10 : 0);
+    }
     const tx = this.add
-      // nahoře pod lištou úkolu (dřív ležel přes ni)
-      .text(W / 2, top ? this.pubTop() + 40 + this.qOff() : TOP + VIEW_H / 2, text, { ...txt(30, PAL.gold), align: 'center', wordWrap: { width: top ? W - 180 : W - 40 } })
+      .text(W / 2, top ? y0 : TOP + VIEW_H / 2, text, { ...txt(30, PAL.gold), align: 'center', wordWrap: { width: top ? W - 180 : W - 40 } })
       // horní: roste dolů (víc řádků dřív přerostlo nahoru přes lištu úkolu – Zkušebna K12)
       .setOrigin(0.5, top ? 0 : 0.5)
       .setStroke(PAL.ink, 8)
       .setDepth(450);
     // Zkušebna H3: horní nápis (pokyn k události) na tmavém podkladu a déle – dřív splýval s barem a zmizel za 2 s
     if (top) tx.setBackgroundColor('rgba(20,16,28,0.82)').setPadding(14, 6, 14, 6);
-    // horní nápis užší: po stranách je truhla a cedule stylu (Zkušebna K12 – dřív je zakrýval)
-    tx.setScale(Math.min(1, (top ? W - 152 : W - 24) / tx.width));
+    tx.setScale(Math.min(1, (top ? half * 2 : W - 24) / tx.width));
+    if (top) {
+      // přibude-li nahoře řádek (pruh VIP hosta), nápis uhne dolů s ním
+      const follow = () => {
+        const o = off();
+        if (o > off0) tx.y += o - off0;
+        off0 = Math.max(off0, o);
+      };
+      this.events.on('update', follow);
+      tx.once('destroy', () => this.events.off('update', follow));
+    }
     this.tweens.add({ targets: tx, scale: { from: 0.4 * tx.scale, to: tx.scale }, duration: 260, ease: 'Back.out' });
     // horní nápis mizí dolů (nahoru by vjel do lišty úkolu – posudek nováčka)
     this.tweens.add({ targets: tx, y: tx.y + (top ? 30 : -40), alpha: 0, delay: top ? 2800 : 1300, duration: 600, onComplete: () => tx.destroy() });

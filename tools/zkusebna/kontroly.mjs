@@ -424,7 +424,72 @@ if (want('K12')) {
       }
     await p.close();
   }
-  res('K12', `Cedule nezakryjí lištu úkolu, truhlu ani jiná tlačítka (${calls.length} cedulí, 4 nejdelší nahoře i uprostřed × 12 jazyků)`, bad.length === 0, bad);
+  // K12 část 2 (Petr 29. 11.: „Hostinský úroveň 2!“ ležel těsně pod lištou úkolu): pokročilý hráč se třemi hospodami, cedulí stylu
+  // a truhlou; nápis přijde ve chvíli, kdy je lišta úkolu schovaná (vyzvednutý úkol, otevřené okno) a hned se vrátí.
+  // Tady přísně: žádný dotyk s lištou úkolu, cedulí stylu ani truhlou a pod lištou aspoň 12 px mezera.
+  for (const lang of LANGS) {
+    const dict = lang === 'cs' ? null : JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}.json`, 'utf8'));
+    const tr = (k) => (dict?.[k] || k).replace(/\{\w+\}/g, '12');
+    const texts = [...new Set(calls.filter((c) => c.top).map((c) => tr(c.key)))].sort((x, y) => y.length - x.length);
+    const pickT = [texts[0], texts[Math.floor(texts.length / 2)], texts[texts.length - 1]];
+    const p = await page({ lang, q: '?pubs=3&night=0' });
+    await S(p, beginner);
+    await S(p, (s) => { s.d.stats.prestiges = 2; s.d.pubs[0].st.tap.lvl = 60; s.refresh(); });
+    await p.waitForTimeout(500);
+    for (const text of pickT) {
+      await S(p, (s, t2) => {
+        s.children.list.filter((o) => o.type === 'Text' && o.depth === 450).forEach((o) => o.destroy());
+        const q = s.qVis, hw = s.hygW; s.qVis = false; s.hygW = 0;
+        s.bannerRaw(t2, true);
+        s.qVis = q; s.hygW = hw;
+      }, text);
+      await p.waitForTimeout(450);
+      const r = await S(p, (s) => {
+        const tx = s.children.list.filter((o) => o.type === 'Text' && o.depth === 450).pop();
+        if (!tx) return ['nápis se nevykreslil'];
+        const B = tx.getBounds(), hits = [], prot = [];
+        const q = s.qUi && [s.qUi.icon, s.qUi.title, s.qUi.cnt, s.qUi.rew, s.qUi.coin, s.qUi.btn?.bg].filter((o) => o?.visible && o.getBounds);
+        if (q?.length) { const bs = q.map((o) => o.getBounds()); prot.push(['lišta úkolu', { x: 0, y: Math.min(...bs.map((r) => r.y)), right: 9999, bottom: Math.max(...bs.map((r) => r.bottom)) + 12 }]); }
+        else hits.push('lišta úkolu není vidět (kontrola neplatí)');
+        if (s.chestHud?.img?.visible) prot.push(['truhla', s.chestHud.img.getBounds()]);
+        if (s.styleSign?.a.visible) prot.push(['cedule stylu', { x: s.signLeft, y: s.signBot - 34, right: 9999, bottom: s.signBot }]);
+        else hits.push('cedule stylu není vidět (kontrola neplatí)');
+        for (const [n, Z] of prot) if (Math.min(B.right, Z.right) - Math.max(B.x, Z.x) > 0 && Math.min(B.bottom, Z.bottom) - Math.max(B.y, Z.y) > 0) hits.push(n);
+        return hits;
+      });
+      if (r.length) {
+        bad.push(`${lang}: nápis „${text.slice(0, 40)}“ po návratu lišty úkolu: ${r.join(', ')}`);
+        if (bad.length < 6) await p.screenshot({ path: path.join(SHOTS, `K12b-${lang}-${bad.length}.png`) });
+      }
+    }
+    // velký nápis milníku stanice („ÚROVEŇ 25!“ + „…: výdělek ×2!“): celý na obrazovce a mimo lištu úkolu, ceduli stylu a truhlu
+    for (const ci of [0, 1, 2, 3]) {
+      const r = await S(p, (s, ci2) => {
+        const card = s.cards[ci2];
+        if (!card) return [];
+        s.children.list.filter((o) => o.type === 'Text' && (o.depth === 450 || o.depth === 465)).forEach((o) => o.destroy());
+        s.milestoneFx(card.pub, card.def, 100);
+        const W = s.scale.gameSize.width, hits = [], prot = [];
+        const q = s.qUi && [s.qUi.icon, s.qUi.title, s.qUi.cnt, s.qUi.rew, s.qUi.coin, s.qUi.btn?.bg].filter((o) => o?.visible && o.getBounds);
+        if (q?.length) { const bs = q.map((o) => o.getBounds()); prot.push(['lišta úkolu', { x: 0, y: Math.min(...bs.map((r2) => r2.y)), right: 9999, bottom: Math.max(...bs.map((r2) => r2.bottom)) }]); }
+        if (s.chestHud?.img?.visible) prot.push(['truhla', s.chestHud.img.getBounds()]);
+        if (s.styleSign?.a.visible) prot.push(['cedule stylu', { x: s.signLeft, y: s.signBot - 34, right: 9999, bottom: s.signBot }]);
+        for (const tx of s.children.list.filter((o) => o.type === 'Text' && o.depth === 465)) {
+          // konečná velikost (nápis teprve vyskakuje): šířka textu × cílové měřítko
+          const k = tx.width > 0 ? Math.min(1, tx === s.children.list.filter((o) => o.type === 'Text' && o.depth === 465)[0] ? 500 / tx.width : 1) : 1;
+          const w = tx.width * k, h = tx.height * k, B = { x: tx.x - w / 2, right: tx.x + w / 2, y: tx.y - h / 2, bottom: tx.y + h / 2 };
+          if (B.x < 4 || B.right > W - 4) hits.push(`„${tx.text.slice(0, 30)}“ přeteče z obrazovky (${Math.round(B.x)}–${Math.round(B.right)} z ${W})`);
+          for (const [n, Z] of prot) if (Math.min(B.right, Z.right) - Math.max(B.x, Z.x) > 0 && Math.min(B.bottom, Z.bottom) - Math.max(B.y, Z.y) > 0) hits.push(`„${tx.text.slice(0, 30)}“ přes ${n}`);
+        }
+        return hits;
+      }, ci);
+      for (const x of r) bad.push(`${lang}: milník stanice: ${x}`);
+      if (r.length && bad.length < 6) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(SHOTS, `K12c-${lang}-${bad.length}.png`) }); }
+      await p.waitForTimeout(100);
+    }
+    await p.close();
+  }
+  res('K12', `Cedule nezakryjí lištu úkolu, truhlu ani jiná tlačítka (${calls.length} cedulí, 4 nejdelší nahoře i uprostřed × 12 jazyků; navíc 3 hospody s cedulí stylu a truhlou, nápis při schované liště úkolu)`, bad.length === 0, bad);
 }
 
 await b.close();
