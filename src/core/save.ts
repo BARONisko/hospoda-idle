@@ -159,6 +159,9 @@ export interface Save {
   league?: LeagueState;
   /** historie lig: [liga, výhra] posledních týdnů */
   leagueHist?: [number, boolean][];
+  /** tituly hostinského (core/titles.ts): získané, nasazený */
+  titles?: string[];
+  title?: string;
   /** krok návodu pro nového hráče (-1 = hotovo) */
   tut?: number;
   /** už viděl vysvětlení první noci (kosti místo coins) */

@@ -292,6 +292,40 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     return bad;
   });
   ok('vánoční punč: body ve vlastním výdělku, milníky, odměny' + (pu.length ? ' – ' + pu.join(', ') : ''), pu.length === 0);
+  // tituly a profil hostinského, Santa
+  const ti = await p.evaluate(async () => {
+    const TT = await import('/src/core/titles.ts'), s = game.scene.getScene('Pub'), bad = [];
+    const c0 = { hyg: 0, leagueWin: false, seen: 0, guests: 20, punch: false, krampus: 0, santa: false };
+    const own = [];
+    if (TT.titlesSync(own, c0).length) bad.push('titul zadarmo');
+    if (TT.titlesSync(own, { ...c0, hyg: 50, leagueWin: true }).join() !== 'hyg10,league,hyg50') bad.push('hygieny a liga: ' + own.join());
+    if (TT.titlesSync(own, { ...c0, hyg: 50, leagueWin: true }).length || TT.titlesSync(own, c0).length || own.length !== 3) bad.push('titul se ztratil nebo zdvojil');
+    if (TT.titlesSync(own, { ...c0, seen: 20, krampus: TT.KRAMPUS_GOAL, punch: true }).join() !== 'coll,krampus,punch2026') bad.push('sbírka/krampus/punč');
+    if (!TT.titleText('league') || TT.titleText('nic') !== '' || TT.titleText(undefined) !== '') bad.push('text titulu');
+    if (!TT.santaDay(new Date(2026, 11, 24)) || !TT.santaDay(new Date(2026, 11, 25)) || TT.santaDay(new Date(2026, 11, 23)) || TT.santaDay(new Date(2026, 11, 26)) || TT.santaDay(new Date(2026, 10, 24))) bad.push('den Santy');
+    for (let w = 0; w < 40; w++) for (let tr = 1; tr <= 5; tr++) { const r = TT.rivalTitle(w, tr); if (r && (!TT.titleDef(r) || TT.titleDef(r).limited)) bad.push('titul soupeře ' + r); if (r !== TT.rivalTitle(w, tr)) bad.push('titul soupeře se mění'); }
+    // ve hře: profil se vykreslí, titul jde nasadit a sundat, je vidět v Lize; Santa dá titul jen jednou
+    const keep = JSON.stringify(s.d), lock = s.tileLock, tut = s.tabTut;
+    s.tileLock = () => null; s.tabTut = () => {};
+    s.d.titles = ['hyg10', 'league']; s.d.title = undefined;
+    s.ktab = 4; s.openShop('keeper', false);
+    const rows = () => s.shopObjs.filter((o) => o.type === 'Zone' && o.width > 400 && o.height < 70);
+    if (rows().length !== 2) bad.push('profil: řádky k nasazení ' + rows().length);
+    rows()[1].emit('pointerdown'); if (s.d.title !== 'league') bad.push('nasazení');
+    if (!s.shopObjs.some((o) => o.type === 'Text' && o.text === TT.titleText('league'))) bad.push('profil neukazuje titul');
+    rows()[1].emit('pointerdown'); if (s.d.title !== undefined) bad.push('sundání');
+    s.d.title = 'league'; s.openShop('league', false);
+    if (!s.shopObjs.some((o) => o.type === 'Text' && o.text === TT.titleText('league'))) bad.push('Liga neukazuje titul');
+    s.ktab = 0; s.closeShop();
+    s.punchOn = () => true; s.santaOn = () => !s.d.titles.includes('santa2026'); s.night = false;
+    s.santaT = 0; s.xvTick(0.1); if (s.xv?.kind !== 'santa') bad.push('Santa nepřišel');
+    else { const g0 = s.d.gems ?? 0, sp = s.xv.spr; s.xvTap(0, sp.x, sp.y - 8); if (s.d.title !== 'santa2026' || !s.d.titles.includes('santa2026') || (s.d.gems ?? 0) - g0 !== TT.SANTA_GEMS) bad.push('Santa nenadělil'); }
+    s.santaT = 0; s.xvT = 1e9; s.xvTick(0.1); if (s.xv) bad.push('Santa přišel podruhé');
+    delete s.punchOn; delete s.santaOn; s.tileLock = lock; s.tabTut = tut;
+    const k = JSON.parse(keep); Object.assign(s.d, k); for (const x of ['titles', 'title', 'punch']) if (!(x in k)) delete s.d[x];
+    return bad;
+  });
+  ok('tituly: získání, profil, Liga, Santa' + (ti.length ? ' – ' + ti.join(', ') : ''), ti.length === 0);
   // horní nápis nesmí ležet v řádku úkolu, ani když je lišta úkolu zrovna schovaná (po vyzvednutí úkolu se hned vrátí), ani přes ceduli stylu a truhlu
   ok('nápis nahoře: pod lištou úkolu, mimo ceduli stylu a truhlu', await S(p, (s) => {
     const q = s.qVis, hw = s.hygW; s.qVis = false; s.hygW = 0;

@@ -850,6 +850,12 @@ export const LOOKS: Record<string, Look> = {
     skin: 'skin', skinShade: 'mauve', hair: 'fog', hairShade: 'slate',
     shirt: 'white', shirtShade: 'bone', pants: 'dusk', pantsShade: 'ink', shoes: 'ink', hat: 'bald', beard: 'mustache', vest: 'plum', glasses: true,
   },
+  // Santa (24. a 25. 12.): červený kabát a čepice, bílý plnovous
+  santa: {
+    skin: 'skin', skinShade: 'tan', hair: 'white', hairShade: 'bone',
+    shirt: 'scarlet', shirtShade: 'maroon', pants: 'scarlet', pantsShade: 'maroon', shoes: 'ink', beard: 'full', coat: true,
+    hat: 'beanie', hatColor: 'scarlet', hatShade: 'maroon',
+  },
   // Krampus (Vánoční punč): rudý čert s rohy v černém kožichu
   krampus: {
     skin: 'scarlet', skinShade: 'maroon', hair: 'ink', hairShade: 'ink',
