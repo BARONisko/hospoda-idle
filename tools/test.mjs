@@ -274,12 +274,43 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     if (!s.alertRaw('tasks')) bad.push('tečka u Úkolů');
     s.punchWin(); const n = s.awayObjs.length; if (n < 20) bad.push('okno ' + n);
     const pay0 = s.pay(s.d.pubs[0], s.cards[0].def), g0 = s.d.gems ?? 0; s.punchTake(0); s.punchTake(0);
-    // každý vypitý milník = +2,5 % výdělku (jen o Vánocích; v testu sezóna neběží → 0, logika z core)
-    if (Math.abs(P.punchPct(s.punch()) - P.PUNCH_STEP) > 1e-9 || Math.abs(P.punchPct({ got: [...P.PUNCH.keys()] }) - 0.25) > 1e-9 || P.punchPct(undefined) !== 0) bad.push('bonus za milníky');
+    // každý vypitý milník = +1 % výdělku po dobu eventu (jen o Vánocích; v testu sezóna neběží → 0, logika z core)
+    if (Math.abs(P.punchPct(s.punch()) - P.PUNCH_STEP) > 1e-9 || Math.abs(P.punchPct({ got: [...P.PUNCH.keys()] }) - 0.1) > 1e-9 || P.punchPct(undefined) !== 0) bad.push('bonus za milníky');
     if (s.punchPct() !== 0 || s.pay(s.d.pubs[0], s.cards[0].def) !== pay0) bad.push('bonus punče mimo Vánoce');
     if ((s.d.gems ?? 0) - g0 !== P.PUNCH[0].rew.gems) bad.push('odměna 1');
-    s.punch().s = 4 * 3600; const s0 = s.punch().s, c0 = s.d.coins; s.punchTake(1);
-    if (!(s.d.coins > c0) || s.punch().s !== s0) bad.push('odměna v coins se počítá do punče');
+    // odměny: výdělek ×2 na čas (uložený), VIP host hned, dekorace jde vypnout a zapnout, 💎 skromně, žádné krígly
+    if (P.PUNCH.reduce((a, m) => a + (m.rew.gems ?? 0), 0) > 60) bad.push('moc 💎');
+    s.punch().s = 4 * 3600; const s0 = s.punch().s, p1 = s.pay(s.d.pubs[0], s.cards[0].def); s.punchTake(1);
+    if (!((s.d.px2 ?? 0) > Date.now() + 29 * 60e3) || s.pay(s.d.pubs[0], s.cards[0].def) !== p1 * 2 || s.punch().s !== s0) bad.push('výdělek ×2 na 30 min');
+    if (!s.xdecoOwn('xwreath') || !s.xdecoOn('xwreath') || !s.views[0].decorPos('xwreath')) bad.push('věnec není vidět');
+    s.d.dslot[s.d.dslot.indexOf('xwreath')] = ''; s.xdecoApply(); if (s.xdecoOn('xwreath') || s.views[0].decorPos('xwreath')) bad.push('věnec nejde sundat');
+    s.decoPlace('xwreath'); if (!s.xdecoOn('xwreath') || !s.views[0].decorPos('xwreath')) bad.push('věnec nejde vystavit');
+    // výzdoba na 5 místech: i kdo má všechno, vidí nejvýš 5 ozdob (3 na zdi, 2 na podlaze), bonusy platí dál, nic nestojí u stolů
+    { const DC = await import('/src/core/decor.ts'), M = await import('/src/data/maps.ts'); const d0 = s.d.decor, x0 = s.d.xdeco, sl0 = s.d.dslot.slice();
+      s.d.decor = ['portrait', 'boar', 'cuckoo', 'piano', 'aquarium', 'fireplace', 'sabre', 'idol']; s.d.xdeco = ['xwreath', 'xlights', 'xgifts', 'xsnowman']; delete s.d.dslot;
+      const sl = s.dslots(); s.xdecoApply();
+      if (sl.length !== 5 || sl.filter(Boolean).length !== 5 || new Set(sl).size !== 5 || sl.some((id, i) => DC.DKIND[id] !== DC.DSLOTS[i].k)) bad.push('5 míst: ' + sl.join(','));
+      const vis = Object.keys(DC.DKIND).filter((id) => s.views[0].decorPos(id));
+      if (vis.length !== 5 || vis.some((id) => !sl.includes(id))) bad.push('vidět má být 5 ozdob: ' + vis.join(','));
+      if (!s.has('sabre') || !s.has('idol')) bad.push('nevystavená ozdoba ztratila bonus');
+      const pub = M.PUB;
+      for (const d of DC.DSLOTS.filter((x) => x.k === 'f')) for (const tb of pub.tables.slice(0, 6)) if (d.x + 1.1 > tb.x - 1 && d.x - 1.1 < tb.x + 3 && d.y > tb.y - 0.4 && d.y - 1.4 < tb.y + 1.2) bad.push(`místo ${d.x},${d.y} zasahuje do stolu ${tb.x},${tb.y}`);
+      if (DC.slotPut(sl.slice(), 'sabre') !== -1) bad.push('šestá ozdoba se vešla');
+      s.d.decor = d0; s.d.xdeco = x0; s.d.dslot = sl0; s.xdecoApply(); }
+    // punč navíc: po dopití kotlíku +0,5 % za každou další hodinu vlastního výdělku, nejvíc +20 %
+    { const now = Date.now(), st = { y: 'x', s: P.PUNCH_MAX_H * 3600 - 1800, got: [], t: now - 3 * 3600e3 }; P.punchAdd(st, 3 * 3600 * 10, 10, now);
+      if (st.s !== P.PUNCH_MAX_H * 3600 || Math.abs(st.x - 2.5 * 3600) > 1 || Math.abs(P.punchXPct(st) - 0.01) > 1e-9) bad.push('punč navíc: ' + st.x);
+      st.x = 1000 * 3600; if (P.punchXPct(st) !== 0.2 || P.punchXPct({ got: [] }) !== 0) bad.push('punč navíc: strop +20 %'); }
+    s.d.px2 = 0;
+    s.punch().s = 105 * 3600; const k0 = s.d.krigle; for (const i of [2, 3, 4, 5, 6]) s.punchTake(i);
+    if (s.d.krigle !== k0) bad.push('odměna dala krígly');
+    if (!s.xdecoOn('xhat') || s.views[0].keeper.texture.key !== 'player_xmas') bad.push('čepice hostinského');
+    s.d.xoff = ['xhat']; s.xdecoApply(); if (s.views[0].keeper.texture.key !== 'player') bad.push('čepice nejde sundat'); s.d.xoff = [];
+    // stromek stojí během eventu všem, napořád jen po dopití; výzdoba má vánoční stránku s přepínači
+    if (!s.xdecoOn('xtree') || s.xdecoOwn('xtree')) bad.push('stromek během eventu');
+    { const lock = s.tileLock, tut = s.tabTut; s.tileLock = () => null; s.tabTut = () => {}; s.shopSub = 'decor'; s.decorPg = 1; s.openShop('shop', false);
+      const tx = s.shopObjs.filter((o) => o.type === 'Text').map((o) => o.text).join('|'); if (!/145/.test(tx)) bad.push('vánoční stránka Výzdoby: ' + tx.slice(0, 80));
+      s.decorPg = 0; s.shopSub = 'up'; s.closeShop(); s.tileLock = lock; s.tabTut = tut; }
     // návštěvy: koledník a Krampus přidají do kotlíku po ťuknutí, sami odejdou
     s.awayObjs.forEach((o) => o.destroy()); s.awayObjs = []; s.d.tut = -1;
     s.punch().s = 10 * 3600;
@@ -297,12 +328,13 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     const L = P.PUNCH.length - 1;
     s.punch().s = P.PUNCH_MAX_H * 3600; s.punchTake(L); if (!s.d.xtree) bad.push('stromek');
     for (let i = 0; i <= L; i++) s.punchTake(i);
+    if (!s.xdecoOwn('xtree')) bad.push('stromek napořád');
     if (P.punchAny(s.punch()) || s.punch().got.length !== L + 1) bad.push('vše vyzvednuto');
     // po dopití návštěvy chodí dál a dávají coins; nevyzvednutá odměna jde vybrat i po skončení eventu
     s.xvShow('carol'); { const c1 = s.d.coins, sp = s.xv.spr; if (!s.xvTap(0, sp.x, sp.y - 8) || !(s.d.coins > c1)) bad.push('návštěva po dopití nedala coins'); }
     s.punch().got = []; delete s.punchOn; if (!s.punchShow() || !s.alertRaw('tasks')) bad.push('odměna po skončení eventu propadla');
     s.punch().got = [...P.PUNCH.keys()]; if (s.punchShow()) bad.push('event vidět po skončení bez odměn');
-    s.awayObjs.forEach((o) => o.destroy()); s.awayObjs = []; delete s.punchOn; s.xvTick(99); s.xvTick(99); s.d = Object.assign(s.d, JSON.parse(keep)); for (const k of ['punch', 'xtree']) if (!(k in JSON.parse(keep))) delete s.d[k];
+    s.awayObjs.forEach((o) => o.destroy()); s.awayObjs = []; delete s.punchOn; s.xvTick(99); s.xvTick(99); s.d = Object.assign(s.d, JSON.parse(keep)); s.xdecoApply(); for (const k of ['punch', 'xtree', 'xdeco', 'xoff', 'px2', 'dslot']) if (!(k in JSON.parse(keep))) delete s.d[k];
     return bad;
   });
   ok('vánoční punč: body ve vlastním výdělku, milníky, odměny' + (pu.length ? ' – ' + pu.join(', ') : ''), pu.length === 0);

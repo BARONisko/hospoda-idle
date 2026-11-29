@@ -159,6 +159,13 @@ export interface Save {
   league?: LeagueState;
   /** historie lig: [liga, výhra] posledních týdnů */
   leagueHist?: [number, boolean][];
+  /** vánoční dekorace z Vánočního punče: získané (stromek zvlášť v xtree) a vypnuté */
+  xdeco?: string[];
+  /** do kdy běží výdělek ×2 z odměny Vánočního punče (ms) */
+  px2?: number;
+  xoff?: string[];
+  /** výzdoba na 5 místech (core/decor.ts): id ozdoby nebo '' */
+  dslot?: string[];
   /** A4: první událost nováčka – 1 = odklad už proběhl, 2 = první událost skončila (truhla se smí ukázat) */
   ev1?: number;
   /** tituly hostinského (core/titles.ts): získané, nasazený */

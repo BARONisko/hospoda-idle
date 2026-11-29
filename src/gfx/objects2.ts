@@ -201,6 +201,62 @@ function xmasTree(): PixelCanvas {
   return p.outline('ink');
 }
 
+// vánoční výzdoba z Vánočního punče (odměny milníků, jdou zapnout/vypnout ve Výzdobě)
+function xWreath(): PixelCanvas {
+  const p = new PixelCanvas(14, 15);
+  p.ellipse(7, 7, 6, 6, 'green');
+  p.ellipse(7, 7, 3, 3, null as never);
+  for (const [x, y] of [[3, 4], [10, 3], [11, 9], [4, 11], [7, 1], [1, 7]] as const) p.set(x, y, 'pine');
+  for (const [x, y] of [[5, 2], [11, 6], [8, 12], [2, 9]] as const) p.set(x, y, 'scarlet');
+  // mašle dole
+  p.rect(5, 12, 4, 2, 'scarlet');
+  p.set(4, 14, 'red');
+  p.set(9, 14, 'red');
+  p.set(7, 12, 'gold');
+  return p.outline('ink');
+}
+function xLights(): PixelCanvas {
+  const p = new PixelCanvas(64, 8);
+  // prověšený drát a barevné žárovky
+  for (let x = 0; x < 64; x++) p.set(x, 1 + Math.round(2 * Math.sin((x / 63) * Math.PI * 3) ** 2), 'ink');
+  const cols = ['scarlet', 'gold', 'sky', 'mint'] as const;
+  for (let i = 0; i < 11; i++) {
+    const x = 3 + i * 6, y = 2 + Math.round(2 * Math.sin((x / 63) * Math.PI * 3) ** 2);
+    p.rect(x, y, 2, 3, cols[i % 4]);
+    p.set(x, y, 'white');
+  }
+  return p;
+}
+function xGifts(): PixelCanvas {
+  const p = new PixelCanvas(18, 12);
+  p.rect(1, 5, 8, 6, 'scarlet');
+  p.vline(4, 5, 10, 'gold');
+  p.hline(1, 8, 7, 'gold');
+  p.rect(3, 3, 3, 2, 'gold');
+  p.rect(10, 7, 6, 4, 'blue');
+  p.vline(12, 7, 10, 'white');
+  p.rect(11, 5, 3, 2, 'white');
+  p.rect(7, 8, 4, 3, 'green');
+  p.vline(8, 8, 10, 'sand');
+  return p.outline('ink');
+}
+function xSnowman(): PixelCanvas {
+  const p = new PixelCanvas(14, 22);
+  p.ellipse(7, 16, 5.5, 5, 'white');
+  p.ellipse(7, 8, 4, 4, 'white');
+  p.hline(3, 10, 20, 'bone');
+  p.rect(4, 1, 6, 3, 'ink');
+  p.hline(3, 11, 4, 'ink');
+  p.set(5, 7, 'ink');
+  p.set(9, 7, 'ink');
+  p.hline(7, 9, 9, 'amber');
+  p.hline(4, 10, 12, 'scarlet');
+  p.vline(10, 12, 15, 'scarlet');
+  p.set(7, 15, 'ink');
+  p.set(7, 18, 'ink');
+  return p.outline('ink');
+}
+
 function ring(): PixelCanvas {
   const p = new PixelCanvas(10, 10);
   p.ellipse(5, 6, 3.5, 3, 'gold');
@@ -434,6 +490,10 @@ export function buildObjects2(): Record<string, PixelCanvas> {
   o.fireplace1 = fireplace(1);
   o.piano = piano();
   o.xmasTree = xmasTree();
+  o.xWreath = xWreath();
+  o.xLights = xLights();
+  o.xGifts = xGifts();
+  o.xSnowman = xSnowman();
   o.qRing = ring();
   o.qTeeth = teeth();
   o.qPhoto = photo();

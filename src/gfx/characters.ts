@@ -594,6 +594,12 @@ export const LOOKS: Record<string, Look> = {
     shirt: 'white', shirtShade: 'bone', pants: 'dusk', pantsShade: 'ink', shoes: 'ink',
     hat: 'bald', beard: 'mustache', apron: true,
   },
+  // hostinský ve vánoční čepici (odměna Vánočního punče, zapíná se ve Výzdobě)
+  player_xmas: {
+    skin: 'skin', skinShade: 'ochre', hair: 'olive', hairShade: 'ink',
+    shirt: 'white', shirtShade: 'bone', pants: 'dusk', pantsShade: 'ink', shoes: 'ink',
+    hat: 'beanie', hatColor: 'scarlet', hatShade: 'red', beard: 'mustache', apron: true,
+  },
   waiter: {
     skin: 'skin', skinShade: 'tan', hair: 'ink', hairShade: 'ink',
     shirt: 'white', shirtShade: 'bone', pants: 'ink', pantsShade: 'ink', shoes: 'ink',

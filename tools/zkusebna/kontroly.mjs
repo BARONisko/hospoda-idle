@@ -493,6 +493,72 @@ if (want('K12')) {
   res('K12', `Cedule nezakryjí lištu úkolu, truhlu ani jiná tlačítka (${calls.length} cedulí, 4 nejdelší nahoře i uprostřed × 12 jazyků; navíc 3 hospody s cedulí stylu a truhlou, nápis při schované liště úkolu)`, bad.length === 0, bad);
 }
 
+// ---------- K14: výzdoba stojí jen na 5 pevných místech – ne ve stolech, v postavách ani v průchodech ----------
+// Petr 29. 11.: klavír a stromek stály mezi stoly. Každá ozdoba se zkusí na každém místě svého druhu ve všech hospodách:
+// celá musí být vidět (jedna hospoda i tři), tělo ozdoby (spodních 60 %) se nesmí dotknout stolu, židle, sedícího hosta,
+// hostinského, obsluhy, vybavení stanic, místa koledníka a VIP hosta; pata (spodních 8 px) nesmí ležet v uličce, kudy chodí
+// hosté a číšníci, ani u dveří. Místa se nesmí překrývat navzájem a vidět je nejvýš 5 ozdob.
+if (want('K14')) {
+  const bad = [];
+  for (const q of ['?night=0', '?pubs=3&night=0']) {
+    const p = await page({ q });
+    await S(p, beginner);
+    await p.waitForTimeout(400);
+    const out = await p.evaluate(async (q) => {
+      const s = game.scene.getScene('Pub'), DC = await import('/src/core/decor.ts'), bad = [];
+      const ids = Object.keys(DC.DKIND), T = 16;
+      const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const keep = JSON.stringify(s.d);
+      s.d.decor = ['portrait', 'boar', 'cuckoo', 'piano', 'aquarium', 'fireplace', 'sabre', 'idol']; s.d.xdeco = ['xwreath', 'xlights', 'xgifts', 'xsnowman']; s.d.xtree = true;
+      const punchOn = s.punchOn; s.punchOn = () => false;
+      const clear = () => { s.views.forEach((v) => v.hideDecor([...ids, 'xlights_b'])); s.decoAt = {}; };
+      // nejvýš 5 ozdob, i když hráč má všech 13
+      delete s.d.dslot; clear(); s.xdecoApply();
+      const vis = ids.filter((id) => s.views[0].decorPos(id));
+      if (vis.length > 5) bad.push(`vidět je ${vis.length} ozdob: ${vis.join(',')}`);
+      const union = DC.DSLOTS.map(() => null);
+      s.views.forEach((v, vi) => {
+        const rel = (o) => { const r = o.getBounds(); return { x: r.x - v.ox, y: r.y, w: r.width, h: r.height }; };
+        const things = [];
+        const put = (name, o) => o && o.active !== false && things.push({ name, r: rel(o) });
+        v.tables.forEach((o) => put('stůl', o)); v.chairs.forEach((o) => put('židle', o));
+        put('hostinský', v.keeper); put('manažer', v.mgr); v.waiters.forEach((o) => put('číšník', o));
+        Object.entries(v.props ?? {}).forEach(([k, arr]) => (arr ?? []).forEach((o) => put('vybavení ' + k, o)));
+        Object.entries(v.decor ?? {}).forEach(([k, o]) => !k.startsWith('deco_') && put('vybavení ' + k, o));
+        v.seats.forEach((st) => things.push({ name: 'sedící host', r: { x: st.x - 7, y: st.y - 20, w: 14, h: 20 } }));
+        const wv = v.cam.worldView, cam = { x: wv.x - v.ox, y: wv.y, w: wv.width, h: wv.height };
+        if (cam.w > 0) for (const [name, fx] of [['koledník', 0.045], ['VIP host', 0.955]]) things.push({ name, r: { x: cam.x + cam.w * fx - 8, y: cam.y + cam.h * 0.6 - 22, w: 16, h: 22 } });
+        // průchody: uličky pod stoly (od dveří k nejvzdálenější židli) a sloupec od dveří nahoru
+        const doorX = Math.max(...v.seats.map((st) => st.x)) < 0 ? 0 : 15 * T + 8, aisles = [...new Set(v.seats.map((st) => st.aisle))];
+        const minX = Math.min(...v.seats.map((st) => st.x));
+        const walk = aisles.map((y) => ({ name: 'ulička', r: { x: minX - 6, y: y - 3, w: doorX - minX + 12, h: 6 } }));
+        walk.push({ name: 'cesta od dveří', r: { x: doorX - 7, y: Math.min(...aisles), w: 14, h: 14 * T - Math.min(...aisles) } });
+        DC.DSLOTS.forEach((sl, i) => {
+          for (const id of ids.filter((x) => DC.DKIND[x] === sl.k && x !== 'xlights')) {
+            s.d.dslot = DC.DSLOTS.map((_, j) => (j === i ? id : '')); clear(); s.xdecoApply();
+            const o = v.decor['deco_' + id];
+            if (!o) { bad.push(`${id} na místě ${i + 1} není vidět (hospoda ${vi + 1})`); continue; }
+            s.tweens.killTweensOf(o); o.setScale(1);
+            const r = rel(o), tag = `${id} na místě ${i + 1} (hospoda ${vi + 1})`;
+            union[i] = union[i] ? { x: Math.min(union[i].x, r.x), y: Math.min(union[i].y, r.y), w: 0, h: 0, x2: Math.max(union[i].x2, r.x + r.w), y2: Math.max(union[i].y2, r.y + r.h) } : { ...r, x2: r.x + r.w, y2: r.y + r.h };
+            // vidět celá: podlaha vždy; zeď jen s jednou hospodou (se třemi je výhled posunutý pod horní zeď – starý stav)
+            if (cam.w > 0 && (sl.k === 'f' || s.views.length === 1) && (r.x < cam.x - 1 || r.x + r.w > cam.x + cam.w + 1 || r.y < cam.y - 1 || r.y + r.h > cam.y + cam.h + 1)) bad.push(`${tag} přečnívá z výhledu`);
+            const body = sl.k === 'f' ? { x: r.x + 1, y: r.y + r.h * 0.4, w: r.w - 2, h: r.h * 0.6 } : r;
+            for (const th of things) if (hit(body, th.r)) bad.push(`${tag} zasahuje do: ${th.name}`);
+            if (sl.k === 'f') { const foot = { x: r.x + 1, y: r.y + r.h - 8, w: r.w - 2, h: 8 }; for (const w of walk) if (hit(foot, w.r)) bad.push(`${tag} stojí v průchodu: ${w.name}`); }
+          }
+        });
+      });
+      for (let i = 0; i < union.length; i++) for (let j = i + 1; j < union.length; j++) { const a = union[i], c = union[j]; if (a && c && a.x < c.x2 && c.x < a.x2 && a.y < c.y2 && c.y < a.y2) bad.push(`místa ${i + 1} a ${j + 1} se překrývají`); }
+      s.punchOn = punchOn; clear(); Object.assign(s.d, JSON.parse(keep)); for (const k of ['dslot', 'xdeco', 'xtree', 'decor']) if (!(k in JSON.parse(keep))) delete s.d[k]; s.xdecoApply();
+      return [...new Set(bad)].map((x) => `${q.includes('pubs') ? '3 hospody' : '1 hospoda'}: ${x}`);
+    }, q);
+    bad.push(...out, ...p.errors.map((e) => 'chyba: ' + e));
+    await p.close();
+  }
+  res('K14', 'Výzdoba stojí jen na 5 pevných místech: nejvýš 5 ozdob, žádná ve stole, v postavě ani v průchodu, místa se nepřekrývají (13 ozdob × místa × hospody)', bad.length === 0, bad);
+}
+
 await b.close();
 const passed = results.filter((r) => r.ok).length;
 fs.writeFileSync(path.join(RUN, 'kontroly.json'), JSON.stringify({ passed, total: results.length, results }, null, 1));

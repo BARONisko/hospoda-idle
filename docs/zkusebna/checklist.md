@@ -27,6 +27,7 @@ Legenda: **auto** = Zkušebna kontroluje sama (ano/ne), **boti** = čísla z bot
 | K8 | Obsluha, hostinský a hosté mají stejnou velikost (i číšník poslaný s pivem hned po najmutí) | auto |
 | K12 | Cedule (nápisy) nezakryjí lištu úkolu, truhlu ani tlačítka – 12 jazyků, 1 i 3 hospody, schovaná lišta, milník | auto |
 | K13 | **Co když…?** Zkušebna si sama klade otázky (viz níže) a na každou pustí obecná pravidla obrazovky | auto |
+| K14 | **Výzdoba na 5 místech**: nejvýš 5 ozdob, každá ozdoba na každém svém místě ve všech hospodách – celá vidět, ne ve stole, židli, postavě, vybavení ani v průchodu; místa se nepřekrývají | auto |
 | K11 | Hra vyplní šířku na 3 displejích (360×640, 390×844, 412×915); snímky pro hodnotitele | auto + Fable |
 | – | Čitelnost, ostrý pixel art, šipky a cedule nepřekrývají lištu, krígl ani truhlu | Fable (snímky) |
 

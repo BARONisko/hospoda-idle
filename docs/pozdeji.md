@@ -91,3 +91,9 @@ Plán vydání: https://claude.ai/artifact/4XroEodE739GNtNZSRrJaY. Tyhle body ma
 Petr vybral návrh A (seznam milníků pod sebou). Odložené (obrázek: projektové soubory `vanocni-punc/navrhy-ABC.png`):
 - **B „Hrnek“**: velký hrnek punče uprostřed, hladina stoupá s postupem, milníky jako rysky po straně.
 - **C „Okénka“**: adventní kalendář 7 okének, dosažené okénko se otevře a ukáže odměnu.
+
+## Výzdoba na 5 místech – nevybraná rozmístění (29. 11. 2026)
+Udělaná je varianta A (3 místa na zadní zdi, levý dolní roh, pravá stěna nad stoly). Snímky v projektu: `vyzdoba/vyzdoba-mista-{A,B,C}.png`.
+- **B**: 3 na zdi + obě podlahová místa vedle sebe u spodní stěny vlevo (roh a hned vedle, x 5,2).
+- **C**: 2 na zdi + 3 na podlaze (roh, vedle něj, pravá stěna).
+- Známé omezení: se dvěma a více hospodami je výhled posunutý a ozdoby na zadní zdi jsou vidět jen zčásti (bylo tak i dřív).

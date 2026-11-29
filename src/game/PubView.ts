@@ -387,6 +387,21 @@ export class PubView {
     return o ? { x: o.x, y: o.y } : null;
   }
 
+  /** schová kus výzdoby (vypnutá vánoční dekorace) */
+  hideDecor(ids: string[]) {
+    for (const id of ids) {
+      const k = 'deco_' + id, o = this.decor[k];
+      if (!o) continue;
+      delete this.decor[k];
+      this.s.tweens.killTweensOf(o);
+      o.destroy();
+    }
+  }
+  /** hostinský v 1. a 2. hospodě: obyčejný / ve vánoční čepici */
+  setKeeperSkin(key: string) {
+    if (this.pub.act <= 2 && this.keeper.texture.key !== key) this.keeper.setTexture(key, this.keeper.frame.name);
+  }
+
   /** výzdoba z obchodu (snímek, místo v dlaždicích) */
   showDecor(items: { id: string; frame: string; x: number; y: number }[]) {
     for (const it of items) {
