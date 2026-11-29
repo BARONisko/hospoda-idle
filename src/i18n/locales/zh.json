@@ -1785,5 +1785,8 @@
  "milník {h} h": "{h} 小时里程碑",
  "kosti v noci +25 %": "夜间骨头 +25%",
  "výdělek offline o 3 h déle": "离线收入延长 3 小时",
- "výdělek +20 %": "收入 +20 %"
+ "výdělek +20 %": "收入 +20 %",
+ "Ve Výzdobě čeká: {d}": "在装饰中等待：{d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "已摆放：{d}。已收进装饰：{o}",
+ "výdělek +20 %, po Vánocích +5 %": "收入 +20 %，圣诞节后 +5 %"
 }

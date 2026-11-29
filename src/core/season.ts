@@ -20,8 +20,16 @@ function detect(d = new Date()): SeasonId | null {
   return null;
 }
 
-/** aktuální sezóna (zjistí se při startu hry) */
-export const season: SeasonId | null = detect();
+/** aktuální sezóna (zjistí se při startu hry a znovu při návratu do hry / každou minutu – seasonRefresh) */
+export let season: SeasonId | null = detect();
+/** znovu zjistí sezónu podle data; true = změnila se (kontrola 29. 11.: hra uspaná na pozadí přes 1. 12. by Vánoce
+ *  neviděla, dokud ji hráč nezavře, a po 6. 1. by vánoční bonusy běžely dál) */
+export function seasonRefresh(): boolean {
+  const n = detect();
+  if (n === season) return false;
+  season = n;
+  return true;
+}
 
 /** bonus výdělku běžící sezóny: Vánoce ho od 29. 11. 2026 nemají – nahradil ho event Vánoční punč (core/punch.ts) */
 export const seasonBonus = () => (season && season !== 'xmas' ? SEASON_BONUS : 0);

@@ -1785,5 +1785,8 @@
  "milník {h} h": "próg {h} h",
  "kosti v noci +25 %": "kości w nocy +25 %",
  "výdělek offline o 3 h déle": "zarobek offline o 3 h dłużej",
- "výdělek +20 %": "zarobek +20 %"
+ "výdělek +20 %": "zarobek +20 %",
+ "Ve Výzdobě čeká: {d}": "Czeka w Wystroju: {d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "Wystawiono: {d}. Do Wystroju schowano: {o}",
+ "výdělek +20 %, po Vánocích +5 %": "zarobek +20 %, po świętach +5 %"
 }

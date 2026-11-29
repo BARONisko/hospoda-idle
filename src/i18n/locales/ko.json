@@ -1785,5 +1785,8 @@
  "milník {h} h": "{h}시간 단계",
  "kosti v noci +25 %": "밤의 뼈 +25%",
  "výdělek offline o 3 h déle": "오프라인 수입 3시간 더",
- "výdělek +20 %": "수입 +20 %"
+ "výdělek +20 %": "수입 +20 %",
+ "Ve Výzdobě čeká: {d}": "장식에서 기다려요: {d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "전시됨: {d}. 장식으로 옮김: {o}",
+ "výdělek +20 %, po Vánocích +5 %": "수입 +20 %, 크리스마스 후 +5 %"
 }

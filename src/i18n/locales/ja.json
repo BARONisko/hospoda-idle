@@ -1785,5 +1785,8 @@
  "milník {h} h": "{h}時間の節目",
  "kosti v noci +25 %": "夜の骨 +25%",
  "výdělek offline o 3 h déle": "オフライン収入 +3 時間",
- "výdělek +20 %": "収入 +20 %"
+ "výdělek +20 %": "収入 +20 %",
+ "Ve Výzdobě čeká: {d}": "内装で待っています：{d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "飾りました：{d}。内装にしまいました：{o}",
+ "výdělek +20 %, po Vánocích +5 %": "収入 +20 %、クリスマス後 +5 %"
 }

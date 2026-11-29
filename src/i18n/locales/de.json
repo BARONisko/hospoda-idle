@@ -1785,5 +1785,8 @@
  "milník {h} h": "Meilenstein {h} Std.",
  "kosti v noci +25 %": "Knochen in der Nacht +25 %",
  "výdělek offline o 3 h déle": "Offline-Einkommen 3 h länger",
- "výdělek +20 %": "Einkommen +20 %"
+ "výdělek +20 %": "Einkommen +20 %",
+ "Ve Výzdobě čeká: {d}": "Wartet in der Deko: {d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "Aufgestellt: {d}. In die Deko geräumt: {o}",
+ "výdělek +20 %, po Vánocích +5 %": "Einkommen +20 %, nach Weihnachten +5 %"
 }

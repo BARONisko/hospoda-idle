@@ -1785,5 +1785,8 @@
  "milník {h} h": "hito de {h} h",
  "kosti v noci +25 %": "huesos de noche +25 %",
  "výdělek offline o 3 h déle": "ingresos offline 3 h más",
- "výdělek +20 %": "ingresos +20 %"
+ "výdělek +20 %": "ingresos +20 %",
+ "Ve Výzdobě čeká: {d}": "Te espera en Decoración: {d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "Colocado: {d}. Guardado en Decoración: {o}",
+ "výdělek +20 %, po Vánocích +5 %": "ingresos +20 %, tras Navidad +5 %"
 }

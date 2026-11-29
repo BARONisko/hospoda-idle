@@ -1785,5 +1785,8 @@
  "milník {h} h": "{h} sa aşaması",
  "kosti v noci +25 %": "gece kemik +%25",
  "výdělek offline o 3 h déle": "çevrimdışı gelir 3 saat daha uzun",
- "výdělek +20 %": "gelir +20 %"
+ "výdělek +20 %": "gelir +20 %",
+ "Ve Výzdobě čeká: {d}": "Dekorasyonda bekliyor: {d}",
+ "Vystaveno: {d}. Do Výzdoby uklizeno: {o}": "Sergilendi: {d}. Dekorasyona kaldırıldı: {o}",
+ "výdělek +20 %, po Vánocích +5 %": "gelir +20 %, Noel'den sonra +5 %"
 }
