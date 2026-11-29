@@ -20,7 +20,7 @@ type Bundle = 'starter' | 'xmas' | 'milestone';
 import { msStart, msLive, msUntil, MS_GEMS, MS_SKIP_H, MS_PASS_DAYS, vcNow, vcAdd, vcReady, VC_GOAL, VC_GEMS, VC_H, starterHyg, starterUntil, starterLive, STARTER_GEMS, STARTER_PASS_DAYS, STARTER_LOOK_GEMS, xmasLive, xmasUntil, xmasKey, XMAS_GEMS, XMAS_PASS_DAYS, GEM_PACKS, packGems, coinVidLeft, coinVidUse, COIN_VID_MIN, popDue, popShown } from '../core/offers';
 import { season, SEASONS, seasonBonus } from '../core/season';
 import { TITLES, TitleCtx, titleText, titlesSync, rivalTitle, santaDay, SANTA_GEMS } from '../core/titles';
-import { PunchState, PunchRew, PUNCH, PUNCH_MAX_H, PUNCH_CAROL_S, PUNCH_KRAMPUS_S, PUNCH_CAROL_STAY, PUNCH_KRAMPUS_STAY, PUNCH_KRAMPUS_P, punchVisitIn, punchBonus, punchSync, punchAdd, punchHours, punchCan, punchAny, punchClaim, punchNext } from '../core/punch';
+import { PunchState, PunchRew, PUNCH, PUNCH_MAX_H, PUNCH_CAROL_S, PUNCH_KRAMPUS_S, PUNCH_CAROL_STAY, PUNCH_KRAMPUS_STAY, PUNCH_KRAMPUS_P, PUNCH_CAROL_COIN_MIN, PUNCH_KRAMPUS_COIN_MIN, punchVisitIn, punchBonus, punchSync, punchAdd, punchHours, punchCan, punchAny, punchClaim, punchNext } from '../core/punch';
 /** kdy přijde sezónní host (karta ve Sbírce, dokud ho hráč neviděl; data podle core/season.ts) */
 const SEASON_WHEN: Record<string, string> = { monk: t('1. 12. – 6. 1.'), muertos0: t('20. 10. – 3. 11.'), brewer: t('15. 9. – 10. 10.') };
 import { VISITORS, Visitor, VisitCtx, VIS_GOLD, VIS_GEMS_DAY, visGems } from '../game/visitors';
@@ -582,6 +582,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     this.rateText = this.add.text(64, 41, '', txt(22, PAL.mint)).setDepth(101);
     this.rateText.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.incomePopup());
     this.infoText = this.add.text(0, 41, '', txt(20, PAL.fog)).setDepth(101);
+    // 🎄 v liště otevře okno Vánočního punče (dřív jen přes Úkoly)
+    this.infoText.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+      if (this.punchShow() && !this.awayObjs.length && !this.guideCur) this.punchWin();
+    });
     // ×1 / ×10 / MAX: vpravo dole v hospodě, hned nad dlaždicemi stanic (v dosahu palce)
     this.modeBtn = this.btn(W - 12 - 92, PUB_BOT - 12 - 52, 92, 52, () => {
       this.mode = ({ 1: 10, 10: 100, 100: 0, 0: -1, [-1]: 1 } as Record<number, number>)[this.mode];
@@ -653,10 +657,12 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       baseKinds: () => {
         const h = this.d.stats.prestiges;
         // A4 (Petr 29. 11.: 7 novinek během 5 minut po návodu „se nesmí dít“): první událost je vždy zlatý sud, rvačka až po něm
-        const first = h === 0 && this.d.stats.events === 0;
+        const first = h === 0 && this.d.stats.events === 0 && (this.d.ev1 ?? 0) < 2;
         return EVENT_KINDS.filter((k) => k === 'gold' || (k === 'brawl' && !first) || (k === 'frogs' && h >= 1) || h >= 3);
       },
       onEvent: (k, ok) => {
+        // A4: první událost proběhla (i když ji hráč nestihl) → příště už může přijít rvačka a ukáže se truhla dne
+        if ((this.d.ev1 ?? 0) < 2) (this.d.ev1 = 2), this.chestHudDraw();
         if (!ok) return;
         this.tryDrop(k === 'brawl' ? 0.06 : 0.04);
         this.d.stats.events++;
@@ -1422,7 +1428,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   private alertRaw(id: string) {
     if (id === 'shop') return this.shopOffer().some((u) => u.cost <= this.d.coins);
-    if (id === 'tasks') return this.claimable() || (this.punchOn() && punchAny(this.punch()));
+    if (id === 'tasks') return this.claimable() || (this.punchShow() && punchAny(this.punch()));
     if (id === 'book') return this.achClaimable();
     if (id === 'brew') return this.brewFull();
     if (id === 'keeper') return this.skillPoints() > 0;
@@ -2900,8 +2906,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.shopObjs.push(b.bg, b.label, b.zone);
       y2 += RH;
     }
-    // Vánoční punč: řádek pod passem (jen o Vánocích)
-    if (this.punchOn()) {
+    // Vánoční punč: řádek pod passem (o Vánocích a po nich, dokud zbývá nevyzvednutá odměna)
+    if (this.punchShow()) {
       const ps = this.punch(), pn = punchNext(ps);
       this.row(y2, RH, D, '🎄 ' + t('Vánoční punč'), pn ? t('{a} / {b} h tvého výdělku', { a: Math.floor(punchHours(ps) * 10) / 10, b: pn.h }) : t('Všechno vypito!'), 'green', PAL.gold);
       const b = this.btn(W - 172, y2 + 10, 150, 54, () => this.punchWin(), D + 2);
@@ -3141,8 +3147,12 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   // ---------- speciální nabídka: denní truhla, reklamní kampaň, VIP host ----------
   /** výdělek za h hodin (odměny truhly a VIP; aspoň něco i na začátku hry) */
+  /** výdělek za sekundu pro odměny v „hodinách výdělku“ a pro Vánoční punč: všechny hospody, bez obsluhy aspoň ruční pípa */
+  private incomeBase() {
+    return this.d.pubs.reduce((a, p) => a + Math.max(this.rate(p), this.pay(p, STATIONS[0]) / STATIONS[0].cycle), 0);
+  }
   private hoursIncome(h: number) {
-    const r = this.d.pubs.reduce((a, p) => a + Math.max(this.rate(p), this.pay(p, STATIONS[0]) / STATIONS[0].cycle), 0);
+    const r = this.incomeBase();
     return Math.max(50 * h, Math.round(r * h * 3600));
   }
 
@@ -6534,7 +6544,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     // A4: úplně první událost až zhruba v 5. minutě hry (dřív 40 s po návodu, hned vedle sklepa a truhly)
     if (!this.evFirst && (this.d.tut ?? -1) < 0) {
       this.evFirst = true;
-      if (this.d.stats.prestiges === 0 && this.d.stats.events === 0) this.ev.next = Math.max(this.ev.next, 200);
+      // odklad jen jednou (posudek 29. 11.: při každém spuštění znovu → kdo hraje po 3 minutách, neviděl by událost nikdy)
+      if (this.d.stats.prestiges === 0 && this.d.stats.events === 0 && !this.d.ev1) (this.d.ev1 = 1), (this.ev.next = Math.max(this.ev.next, 200));
     }
     if ((this.d.tut ?? -1) < 0 || this.ev.active) this.ev.update(dt);
     // první noc: jednou vysvětlit, že teď místo coins chodí kosti (až nebude otevřené jiné okno)
@@ -6972,13 +6983,17 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   punchOn() {
     return season === 'xmas' && (this.d.tut ?? -1) < 0;
   }
+  /** event je vidět: běží, nebo skončil a zbývá nevyzvednutá odměna (do konce ledna, pak ročník zmizí) */
+  punchShow() {
+    return this.punchOn() || ((this.d.tut ?? -1) < 0 && !!this.d.punch && this.d.punch.y === xmasKey() && punchAny(this.d.punch));
+  }
   /** stav eventu pro letošní ročník */
   punch(): PunchState {
     return (this.d.punch = punchSync(this.d.punch, xmasKey()));
   }
   /** krátký údaj do horní lišty (místo „Vánoce +25 %“): postup k dalšímu milníku */
   private punchInfo(): string | null {
-    if (!this.punchOn()) return null;
+    if (!this.punchShow()) return null;
     const st = this.punch(), nx = punchNext(st);
     return '🎄 ' + (nx ? `${Math.floor(punchHours(st) * 10) / 10} / ${nx.h} h` : `${PUNCH_MAX_H} h ✓`);
   }
@@ -6990,8 +7005,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     if (this.punchMute || !this.punchOn()) return;
     if (this.time.now - this.punchRateAt > 1000) {
       this.punchRateAt = this.time.now;
-      const p0 = this.d.pubs[0];
-      this.punchRate = Math.max(this.totalRate(), p0 ? this.pay(p0, STATIONS[0]) / STATIONS[0].cycle : 0);
+      // stejný základ jako „hodiny výdělku“ (posudek 29. 11.: dřív jen 1. hospoda → ruční stanice 3. hospody plnila kotlík 100×)
+      this.punchRate = Math.max(this.totalRate(), this.incomeBase());
     }
     const st = this.punch(), had = punchAny(st);
     punchAdd(st, n, this.punchRate);
@@ -7029,15 +7044,29 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     this.banner(this.views[0].cam, t('Vánoční punč: {r}', { r: this.punchRewTxt(r0) }));
   }
   // návštěvy Vánočního punče: koledník (často, u dveří) a Krampus (vzácně a krátce, u stromku) – ťuknutí přidá do kotlíku
-  xv?: { kind: 'carol' | 'krampus' | 'santa'; spr: Phaser.GameObjects.Sprite; objs: Phaser.GameObjects.GameObject[]; left: number };
+  xv?: { view: number; kind: 'carol' | 'krampus' | 'santa'; spr: Phaser.GameObjects.Sprite; objs: Phaser.GameObjects.GameObject[]; left: number };
   xvT = 60;
+  /** hospoda, na kterou se hráč dívá (návštěvy chodí tam – dřív jen do 1. hospody a u jiné nebyly vidět) */
+  private xvView() {
+    return this.views.length > 1 ? this.sel : 0;
+  }
   private xvTick(dt: number) {
     if (this.xv) {
+      // hráč přepnul hospodu → návštěva přejde za ním (hned přijde znovu)
+      if (this.xv.view !== this.xvView()) {
+        const k = this.xv.kind;
+        this.xvHide(false);
+        if (k === 'santa') this.santaT = 2;
+        else this.xvT = 4;
+        return;
+      }
+      // pod otevřeným oknem čas neběží (Krampus by zmizel, aniž ho hráč viděl)
+      if (this.shopObjs.length || this.awayObjs.length) return;
       if ((this.xv.left -= dt) <= 0) this.xvHide(false);
       return;
     }
-    if (!this.punchOn() || this.night || !this.views[0]) return;
-    // Santa (24. a 25. 12.): chodí, dokud ho hráč letos nepotkal; má přednost před koledníkem
+    if (!this.punchOn() || !this.views[this.xvView()] || this.shopObjs.length || this.awayObjs.length) return;
+    // Santa (24.–26. 12.): chodí ve dne i v noci, dokud ho hráč letos nepotkal; má přednost před koledníkem
     if (this.santaOn()) {
       if ((this.santaT -= dt) <= 0) {
         this.santaT = 150;
@@ -7046,7 +7075,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       }
       return;
     }
-    if (punchNext(this.punch()) === null) return;
+    if (this.night) return;
     if ((this.xvT -= dt) > 0) return;
     this.xvT = punchVisitIn();
     this.xvShow(Math.random() < PUNCH_KRAMPUS_P ? 'krampus' : 'carol');
@@ -7057,7 +7086,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   }
   xvShow(kind: 'carol' | 'krampus' | 'santa') {
     this.xvHide(false);
-    const v = this.views[0];
+    const vi = this.xvView(), v = this.views[vi];
     v.showDecor([XTREE]);
     const wv = v.cam.worldView, tree = v.decorPos(XTREE.id);
     // koledník u levé stěny (VIP host stojí u pravé), Krampus vykukuje hned vedle stromku
@@ -7072,8 +7101,9 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     bub.fillStyle(col(kind === 'krampus' ? 'scarlet' : 'white')).fillCircle(0, 0, 7).setPosition(p.x, sy);
     const ic = add(this.add.text(p.x, sy, kind === 'krampus' ? '!' : kind === 'santa' ? '★' : '♪', txt(11, kind === 'krampus' ? PAL.white : PAL.ink)).setOrigin(0.5).setDepth(p.y + 5));
     this.tweens.add({ targets: [bub, ic], y: sy - 2, yoyo: true, repeat: -1, duration: 400, ease: 'Sine.inOut' });
-    this.xv = { kind, spr, objs, left: kind === 'krampus' ? PUNCH_KRAMPUS_STAY : kind === 'santa' ? 90 : PUNCH_CAROL_STAY };
-    if (kind === 'carol') sfx.pop();
+    this.xv = { view: vi, kind, spr, objs, left: kind === 'krampus' ? PUNCH_KRAMPUS_STAY : kind === 'santa' ? 90 : PUNCH_CAROL_STAY };
+    if (kind === 'krampus') sfx.tone(180, 0.25, 'sawtooth', 0.12);
+    else sfx.pop();
   }
   private xvHide(happy: boolean) {
     const x = this.xv;
@@ -7088,7 +7118,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** ťuknutí do hospody na koledníka / Krampuse */
   private xvTap(view: number, wx: number, wy: number) {
     const x = this.xv;
-    if (view !== 0 || !x) return false;
+    if (!x || view !== x.view) return false;
     if (!Phaser.Geom.Rectangle.Inflate(x.spr.getBounds(), 10, 10).contains(wx, wy)) return false;
     if (x.kind === 'santa') {
       // Santa: titul, který už nikdy nepůjde získat, a pár 💎
@@ -7096,7 +7126,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       if (!own.includes('santa2026')) own.push('santa2026');
       this.d.title = 'santa2026';
       this.d.gems = (this.d.gems ?? 0) + SANTA_GEMS;
-      const c2 = this.views[0].cam;
+      const c2 = this.views[x.view].cam;
       confetti(this, c2.x + c2.width / 2, c2.y + c2.height / 2, 80, 460, 0.9);
       this.banner(c2, t('Santa naděluje: titul „{t}“ a {g} 💎!', { t: titleText('santa2026'), g: SANTA_GEMS }));
       meter.track('punch_visit', { k: 'santa' });
@@ -7109,11 +7139,17 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     punchBonus(st, secs);
     if (x.kind === 'krampus') st.kr = (st.kr ?? 0) + 1;
     else st.car = (st.car ?? 0) + 1;
-    const c = this.views[0].cam, wv = c.worldView;
+    const c = this.views[x.view].cam, wv = c.worldView;
     const sx = c.x + (x.spr.x - wv.x) * c.zoom, sy = c.y + (x.spr.y - 20 - wv.y) * c.zoom;
     confetti(this, sx, sy, x.kind === 'krampus' ? 50 : 24, 460, 0.7);
-    popText(this, Math.max(90, Math.min(W - 90, sx)), sy - 30, '🎄 +' + t('{m} min', { m: secs / 60 }), PAL.gold, 30);
-    if (x.kind === 'krampus') this.banner(c, t('Chytil jsi Krampuse! +{m} min do kotlíku', { m: secs / 60 }));
+    // punč dopitý: návštěvy chodí dál a dávají coins (ať event po dopití neumře a jde dohnat titul Lovec Krampusů)
+    const full = punchNext(st) === null;
+    if (full) {
+      const n = this.hoursIncome((x.kind === 'krampus' ? PUNCH_KRAMPUS_COIN_MIN : PUNCH_CAROL_COIN_MIN) / 60);
+      this.gain(n);
+      popText(this, Math.max(90, Math.min(W - 90, sx)), sy - 30, '+' + big(n), PAL.gold, 30);
+    } else popText(this, Math.max(90, Math.min(W - 90, sx)), sy - 30, '🎄 +' + t('{m} min', { m: secs / 60 }), PAL.gold, 30);
+    if (x.kind === 'krampus') this.banner(c, full ? t('Chytil jsi Krampuse!') : t('Chytil jsi Krampuse! +{m} min do kotlíku', { m: secs / 60 }));
     else if (!had && punchAny(st)) this.banner(c, t('Vánoční punč: odměna čeká v Úkolech!'));
     meter.track('punch_visit', { k: x.kind });
     this.xvHide(true);
@@ -7146,9 +7182,9 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       return o;
     };
     const days = Math.max(0, Math.ceil((xmasUntil() - Date.now()) / 86400_000));
-    const hrs = (h: number) => (h < 10 ? String(Math.floor(h * 10) / 10).replace('.', ',') : String(Math.floor(h)));
+    const hrs = (h: number) => String(h < 10 ? Math.floor(h * 10) / 10 : Math.floor(h));
     T(bx + 24, by + 16, '🎄 ' + t('Vánoční punč'), 28, PAL.gold);
-    T(bx + bw - 24, by + 22, t('ještě {d} dní', { d: days }), 18, PAL.bone, 1);
+    if (this.punchOn()) T(bx + bw - 24, by + 22, t('ještě {d} dní', { d: days }), 18, PAL.bone, 1);
     const nx = punchNext(st);
     T(bx + 24, by + 54, nx ? t('{a} / {b} h tvého výdělku', { a: hrs(punchHours(st)), b: nx.h }) : t('Všechno vypito!'), 20, PAL.bone);
     const how = T(bx + 24, by + 90, t('Kotlík plní výdělek hospody, koledník a Krampus u stromku.'), 16, PAL.bone);
@@ -7175,7 +7211,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       T(bx + 56, y + (RH - 10) / 2, `${m.h} h`, RH < 70 ? 16 : 19, s3 === 'no' ? PAL.fog : PAL.gold, 0.5, 0.5);
       const rt = T(bx + 100, y + (RH - 10) / 2, this.punchRewTxt(m.rew), 21, PAL.bone, 0, 0.5);
       rt.setScale(Math.min(1, (bw - 250) / rt.width));
-      T(bx + bw - 28, y + (RH - 10) / 2, s3 === 'got' ? '✓' : s3 === 'can' ? t('Vybrat') : '🔒', s3 === 'can' ? 18 : 20, s3 === 'no' ? PAL.fog : PAL.mint, 1, 0.5);
+      T(bx + bw - 28, y + (RH - 10) / 2, s3 === 'got' ? '✓' : s3 === 'can' ? t('Vybrat') : '🔒', s3 === 'can' ? 20 : 20, s3 === 'no' ? PAL.fog : s3 === 'can' ? PAL.white : PAL.mint, 1, 0.5);
       tap(bx + 14, y, bw - 28, RH - 10, i);
     }
     const cb = this.btn(W / 2 - 90, by + bh - 72, 180, 58, close, D + 3);
@@ -7747,7 +7783,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** do první hygieny klidnější obrazovka: nejvýš jedna červená tečka */
   /** A4: truhla dne se nováčkovi ukáže až po první události (zlatý sud kolem 5. minuty), ne hned po návodu */
   private chestShown() {
-    return (this.d.tut ?? -1) < 0 && (this.d.stats.events > 0 || this.d.stats.prestiges > 0 || this.d.chest != null);
+    return (this.d.tut ?? -1) < 0 && (this.d.stats.events > 0 || this.d.stats.prestiges > 0 || this.d.chest != null || this.d.ev1 === 2);
   }
   private evFirst = false;
   private calmDots() {
