@@ -33,7 +33,8 @@ async function page({ lang = 'cs', vw = 405, vh = 720, save = null, q = '' } = {
     localStorage.setItem('pubidle_lang', l);
     if (s) localStorage.setItem('pubidle_save_v1', s);
   }, [lang, save]);
-  await p.goto(URL0 + (q || '?night=0'));
+  // ZK_SEASON=xmas: celý běh se sezónou (zkouška eventu před jeho datem)
+  await p.goto(URL0 + (q || '?night=0') + (process.env.ZK_SEASON ? '&season=' + process.env.ZK_SEASON : ''));
   await p.waitForFunction(() => window.game?.scene?.getScene('Pub')?.d && window.game.scene.getScene('Pub').views?.length, null, { timeout: 20000 });
   await p.waitForTimeout(600);
   return p;

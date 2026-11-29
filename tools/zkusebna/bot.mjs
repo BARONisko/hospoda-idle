@@ -19,7 +19,7 @@ const P = {
 }[persona];
 if (!P) throw new Error('neznámá povaha ' + persona);
 const MINS = Number(minsArg ?? P.min);
-const URL = process.env.ZK_URL ?? 'http://localhost:5177/';
+const URL = (process.env.ZK_URL ?? 'http://localhost:5177/') + (process.env.ZK_SEASON ? '?season=' + process.env.ZK_SEASON : ''); // ZK_SEASON=xmas: boti hrají se sezónou (zkouška eventu před datem)
 const shotsDir = path.join(outDir, 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 const name = persona === 'novacek' ? 'timeline.json' : `timeline_${persona}.json`;
