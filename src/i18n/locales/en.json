@@ -1723,5 +1723,7 @@
  "vánoční stromek napořád": "Christmas tree forever",
  "{h} h kostí": "{h} h of bones",
  "Vánoční punč: {r}": "Christmas Punch: {r}",
- "Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.": "The pub earns, the pot fills up. Every player at their own pace."
+ "Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.": "The pub earns, the pot fills up. Every player at their own pace.",
+ "Kotlík plní výdělek hospody, koledník a Krampus u stromku.": "The pot fills from pub income, the caroler and Krampus by the tree.",
+ "Chytil jsi Krampuse! +{m} min do kotlíku": "You caught Krampus! +{m} min into the pot"
 }

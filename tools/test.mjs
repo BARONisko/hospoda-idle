@@ -270,11 +270,24 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     s.punchWin(); const n = s.awayObjs.length; if (n < 20) bad.push('okno ' + n);
     const g0 = s.d.gems ?? 0; s.punchTake(0); s.punchTake(0);
     if ((s.d.gems ?? 0) - g0 !== P.PUNCH[0].rew.gems) bad.push('odměna 1');
-    s.punch().s = 4 * 3600; const s0 = s.punch().s, c0 = s.d.coins; s.punchTake(1);
+    s.punch().s = 3 * 3600; const s0 = s.punch().s, c0 = s.d.coins; s.punchTake(1);
     if (!(s.d.coins > c0) || s.punch().s !== s0) bad.push('odměna v coins se počítá do punče');
-    s.punch().s = 150 * 3600; s.punchTake(6); if (!s.d.xtree) bad.push('stromek');
-    for (let i = 0; i < 7; i++) s.punchTake(i);
-    if (P.punchAny(s.punch()) || s.punch().got.length !== 7) bad.push('vše vyzvednuto');
+    // návštěvy: koledník a Krampus přidají do kotlíku po ťuknutí, sami odejdou, po dopití punče nechodí
+    s.punch().s = 10 * 3600;
+    for (const [k, secs] of [['carol', P.PUNCH_CAROL_S], ['krampus', P.PUNCH_KRAMPUS_S]]) {
+      s.xvShow(k); const a = s.punch().s, sp = s.xv.spr;
+      if (s.xvTap(1, sp.x, sp.y - 8) || s.xvTap(0, sp.x + 300, sp.y)) bad.push(k + ': ťuknutí vedle');
+      if (!s.xvTap(0, sp.x, sp.y - 8) || s.punch().s - a !== secs || s.xv) bad.push(k + ': ťuknutí nepřidalo ' + secs);
+    }
+    if (s.punch().car !== 1 || s.punch().kr !== 1) bad.push('počítadlo návštěv');
+    s.xvShow('krampus'); const a2 = s.punch().s; s.xvTick(P.PUNCH_KRAMPUS_STAY + 0.1); if (s.xv || s.punch().s !== a2) bad.push('Krampus neodešel');
+    s.xvT = 0; s.night = false; s.xvTick(0.1); if (!s.xv) bad.push('návštěva nepřišla'); s.xvTick(99);
+    if (!(P.PUNCH.length === 10 && P.PUNCH.every((m, i) => !i || m.h > P.PUNCH[i - 1].h))) bad.push('10 milníků');
+    const L = P.PUNCH.length - 1;
+    s.punch().s = 150 * 3600; s.punchTake(L); if (!s.d.xtree) bad.push('stromek');
+    for (let i = 0; i <= L; i++) s.punchTake(i);
+    if (P.punchAny(s.punch()) || s.punch().got.length !== L + 1) bad.push('vše vyzvednuto');
+    s.xvT = 0; s.xvTick(0.1); if (s.xv) bad.push('návštěva po dopití');
     s.awayObjs.forEach((o) => o.destroy()); s.awayObjs = []; delete s.punchOn; s.d = Object.assign(s.d, JSON.parse(keep)); for (const k of ['punch', 'xtree']) if (!(k in JSON.parse(keep))) delete s.d[k];
     return bad;
   });

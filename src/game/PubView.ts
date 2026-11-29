@@ -381,6 +381,12 @@ export class PubView {
     this.spawnT = 6; // chvíli nikdo nepřijde
   }
 
+  /** kde stojí kus výzdoby (svět), null = není vidět */
+  decorPos(id: string) {
+    const o = this.decor['deco_' + id];
+    return o ? { x: o.x, y: o.y } : null;
+  }
+
   /** výzdoba z obchodu (snímek, místo v dlaždicích) */
   showDecor(items: { id: string; frame: string; x: number; y: number }[]) {
     for (const it of items) {

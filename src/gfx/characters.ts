@@ -24,6 +24,7 @@ export interface Look {
   lips?: boolean; // rudá rtěnka
   catrina?: boolean; // lebkové líčení na Den mrtvých (důlky kolem očí, nos, sešitá ústa, květy ve vlasech)
   serape?: [PalKey, PalKey]; // pruhované pončo (Den mrtvých)
+  horns?: boolean; // rohy (Krampus)
   jersey?: PalKey; // fotbalový dres: svislé pruhy přes tričko (fanoušci při fotbalu)
   dress?: PalKey; // dlouhé šaty se sukní (catrina)
   chad?: boolean; // „Chad“: vlasy dozadu, vous, obří hranatá brada (kovář z páky), viz CHAD
@@ -442,6 +443,7 @@ export function drawCharFrame(L: Look, dir: Dir, frame: number): PixelCanvas {
   drawBody(p, L, dir, frame);
   drawOutfit(p, L, dir, frame);
   drawHead(p, L, dir, 0);
+  if (L.horns) for (const [x, y] of [[4, 2], [4, 1], [3, 0], [11, 2], [11, 1], [12, 0]]) p.set(x, y, 'bone');
   return p.outline('ink');
 }
 
@@ -847,6 +849,11 @@ export const LOOKS: Record<string, Look> = {
   quizmaster: {
     skin: 'skin', skinShade: 'mauve', hair: 'fog', hairShade: 'slate',
     shirt: 'white', shirtShade: 'bone', pants: 'dusk', pantsShade: 'ink', shoes: 'ink', hat: 'bald', beard: 'mustache', vest: 'plum', glasses: true,
+  },
+  // Krampus (Vánoční punč): rudý čert s rohy v černém kožichu
+  krampus: {
+    skin: 'scarlet', skinShade: 'maroon', hair: 'ink', hairShade: 'ink',
+    shirt: 'dusk', shirtShade: 'ink', pants: 'ink', pantsShade: 'ink', shoes: 'ink', beard: 'full', coat: true, longHair: true, horns: true,
   },
   // mnich s tajným receptem
   monk: {

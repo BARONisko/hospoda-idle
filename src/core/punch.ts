@@ -8,23 +8,41 @@ export interface PunchState {
   y: string;
   /** nasbírané sekundy vlastního výdělku */
   s: number;
-  /** vyzvednuté milníky (index 0–6) */
+  /** vyzvednuté milníky (index 0–9) */
   got: number[];
+  /** chycení koledníci a Krampusové (jen pro přehled) */
+  car?: number;
+  kr?: number;
   /** už viděl úvodní nápis */
   seen?: boolean;
 }
 
 /** odměna milníku: 💎, hodiny výdělku, kosti (hodiny nočního výdělku; bez Kostnice coins) a trvalá výzdoba */
 export type PunchRew = { gems?: number; coinsH?: number; bonesH?: number; decor?: true };
+// 10 milníků (dřív 7: po prvních dvou dnech se týden nic nedělo) – odměna zhruba každé 2–4 dny, celkem 100 💎
 export const PUNCH: { h: number; rew: PunchRew }[] = [
   { h: 1, rew: { gems: 5 } },
-  { h: 4, rew: { coinsH: 2 } },
-  { h: 12, rew: { gems: 10 } },
-  { h: 30, rew: { bonesH: 2, coinsH: 2 } },
-  { h: 60, rew: { gems: 15, coinsH: 4 } },
-  { h: 100, rew: { gems: 30 } },
-  { h: 150, rew: { gems: 20, decor: true } },
+  { h: 3, rew: { coinsH: 2 } },
+  { h: 8, rew: { gems: 5 } },
+  { h: 16, rew: { bonesH: 2, coinsH: 2 } },
+  { h: 28, rew: { gems: 10 } },
+  { h: 45, rew: { coinsH: 4 } },
+  { h: 65, rew: { gems: 15 } },
+  { h: 90, rew: { bonesH: 4, coinsH: 4 } },
+  { h: 120, rew: { gems: 25 } },
+  { h: 150, rew: { gems: 40, decor: true } },
 ];
+/** návštěvy (jen při hraní): koledník u výčepu přidá do kotlíku minuty, vzácný Krampus u stromku víc.
+ *  Čísla: pasivně 1 h punče za hodinu; koledník 5 min zhruba každé 4 min (+1,25 h/h), Krampus 15 min zhruba jednou za 25 min
+ *  (+0,6 h/h) → aktivní hraní jde asi 3× rychleji než čekání, ale 150 h se nedá „proťukat“ za večer. */
+export const PUNCH_CAROL_S = 5 * 60, PUNCH_KRAMPUS_S = 15 * 60;
+export const PUNCH_CAROL_STAY = 25, PUNCH_KRAMPUS_STAY = 8, PUNCH_KRAMPUS_P = 0.16;
+/** za jak dlouho přijde další návštěva (s hraní) */
+export const punchVisitIn = (rnd = Math.random()) => 150 + rnd * 120;
+/** bonus z návštěvy: rovnou sekundy do kotlíku */
+export function punchBonus(st: PunchState, secs: number) {
+  if (secs > 0) st.s = Math.min(PUNCH_MAX_H * 3600, st.s + secs);
+}
 export const PUNCH_MAX_H = PUNCH[PUNCH.length - 1].h;
 /** jedno připsání nedá víc než tolik sekund (pojistka: výdělek za sekundu blízko nuly by dal nesmyslné body) */
 export const PUNCH_GAIN_CAP_S = 12 * 3600;

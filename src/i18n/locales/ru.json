@@ -1723,5 +1723,7 @@
  "vánoční stromek napořád": "ёлка навсегда",
  "{h} h kostí": "{h} ч костей",
  "Vánoční punč: {r}": "Рождественский пунш: {r}",
- "Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.": "Пивная зарабатывает, котёл наполняется. Каждый в своём темпе."
+ "Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.": "Пивная зарабатывает, котёл наполняется. Каждый в своём темпе.",
+ "Kotlík plní výdělek hospody, koledník a Krampus u stromku.": "Котёл наполняют доход пивной, колядник и Крампус у ёлки.",
+ "Chytil jsi Krampuse! +{m} min do kotlíku": "Крампус пойман! +{m} мин в котёл"
 }
