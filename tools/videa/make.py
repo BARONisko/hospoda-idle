@@ -24,7 +24,7 @@ def endcard(n, dur=2.6, l1='P.U.B. IDLE', l2='Free on Google Play'):
     fc=(f"[0:v]setpts=PTS-STARTPTS,scale=1080:1920,boxblur=18:2,eq=brightness=-0.25,fps=30[bg];"
         f"[1:v]scale=440:440[ic];[bg][ic]overlay=(W-w)/2:520,"
         + ','.join(txt([l1],1020,110)) + ',' + ','.join(txt([l2],1180,70,'#ffd23f'))
-        + f",drawtext=fontfile={FB}:text='Dive Bar Tycoon':fontsize=58:fontcolor=white:borderw=6:bordercolor=black:x=(w-tw)/2:y=1300[v]")
+        + f",drawtext=fontfile={FB}:text='Pub & Bar Tycoon':fontsize=58:fontcolor=white:borderw=6:bordercolor=black:x=(w-tw)/2:y=1300[v]")
     subprocess.run(['ffmpeg','-v','error','-y','-ss','2','-i',f'{V}/cfr/night.mp4','-loop','1','-i',ICON,'-filter_complex',fc,'-map','[v]','-t',str(dur),'-c:v','libx264','-crf','17','-preset','fast','-pix_fmt','yuv420p',out],check=True)
     return out
 def join(name, segs, music):
