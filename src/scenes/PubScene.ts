@@ -651,7 +651,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       views: this.views,
       reward: (secs, view) => {
         const p = this.d.pubs[view];
-        const n = Math.max(10, Math.round(Math.max(this.rate(p), this.pay(p, STATIONS[0]) / STATIONS[0].cycle) * secs * (this.has('piano') ? 2 : 1) * (1 + this.ts().events) * (hasRelic(this.d.relics, 'bottomlessKeg') ? 1.2 : 1)));
+        const n = Math.max(10, Math.round(Math.max(this.rate(p), this.pay(p, STATIONS[0]) / STATIONS[0].cycle) * secs * (this.has('piano') ? 1.5 : 1) * (1 + this.ts().events) * (hasRelic(this.d.relics, 'bottomlessKeg') ? 1.2 : 1)));
         this.gain(n);
         return n;
       },
@@ -1814,7 +1814,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const kq = this.kAll();
     if (kq) mul.push([t('Krígly'), 1 + KRIGL_BONUS * kq]);
     if (this.kl('cthulhu') || d.cthOld) mul.push([t('Zlatý výčep'), kCthulhu(this.kl('cthulhu'), d.cthOld ?? 0)]);
-    const dec = (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0);
+    const dec = (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.15 : 0);
     if (dec) mul.push([t('Výzdoba'), 1 + dec]);
     if (d.brew && brewBonus(d.brew)) mul.push([t('Pivovar'), 1 + brewBonus(d.brew)]);
     const seal = sealBonus(d.temple?.boss ?? 0, d.temple?.old);
@@ -4706,7 +4706,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   /** délka schopnosti manažera a čekání do další (ms) */
   private boostLen(p: PubState) {
-    return BOOST_S * 1000 * (this.has('sabre') ? 2 : 1) * (1 + this.ts().skill) * (isStyle(p, 'kitchen') ? 1.5 : 1) * (this.star('happy2') ? 2 : 1);
+    return BOOST_S * 1000 * (this.has('sabre') ? 1.5 : 1) * (1 + this.ts().skill) * (isStyle(p, 'kitchen') ? 1.5 : 1) * (this.star('happy2') ? 2 : 1);
   }
   private boostCd() {
     return (BOOST_S + BOOST_CD * (1 - Math.min(0.5, this.ts().mgrcd))) * 1000;
@@ -5840,7 +5840,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** výdělek stanice za cyklus (úroveň, milníky, hospoda, vylepšení) */
   private pay(p: PubState, def: StationDef) {
     const lvl = p.st[def.id]?.lvl ?? 0;
-    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (1 + seasonBonus() + this.punchPct()) * ((this.d.px2 ?? 0) > Date.now() ? 2 : 1) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
+    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (1 + seasonBonus() + this.punchPct()) * ((this.d.px2 ?? 0) > Date.now() ? 2 : 1) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.15 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
   }
 
   // ---------- obchod s krígly ----------
@@ -5850,7 +5850,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   }
 
   private cyc(def: StationDef) {
-    return def.cycle * kSpeed(this.kl('speed')) * (this.has('aquarium') ? 0.9 : 1) / (1 + this.ts().cycle);
+    return def.cycle * kSpeed(this.kl('speed')) * (this.has('aquarium') ? 0.95 : 1) / (1 + this.ts().cycle);
   }
 
   /** stupeň mistrovství stanice (0–50) */
@@ -5871,7 +5871,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   private offCap() {
     // delší offline za diamanty: +2 h za každý stupeň (nad běžný strop)
     const gemH = 2 * ['off1', 'off2', 'off3'].filter((id) => this.owns(id)).length;
-    return gemH * 3600 + Math.min(OFFLINE_MAX_H * 3600, OFFLINE_CAP + (kOffline(this.kl('offline')) + (this.has('cuckoo') ? 4 : 0)) * 3600 + this.ts().offline * 3600) + (hasStyle(this.d.pubs, 'cellar') ? 3600 : 0) + ((this.d.reko?.star ?? 0) >= 4 ? REKO_OFFLINE_H * 3600 : 0) + (hasRelic(this.d.relics, 'icePipe') ? 3600 : 0);
+    return gemH * 3600 + Math.min(OFFLINE_MAX_H * 3600, OFFLINE_CAP + (kOffline(this.kl('offline')) + (this.has('cuckoo') ? 2 : 0)) * 3600 + this.ts().offline * 3600) + (hasStyle(this.d.pubs, 'cellar') ? 3600 : 0) + ((this.d.reko?.star ?? 0) >= 4 ? REKO_OFFLINE_H * 3600 : 0) + (hasRelic(this.d.relics, 'icePipe') ? 3600 : 0);
   }
 
   /** úroveň vylepšení za kosti */
@@ -5895,7 +5895,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     // zlatý host: občas dá spropitné ×10
     // + schopnost „Zlatá ruka“: ťuknutí prstem má 5 % šanci na ×10
     const gold = !this.night && (Math.random() < Math.min(0.1, this.ts().golden) || (tap && this.star('goldhand') && Math.random() < 0.05));
-    const tip = (gold ? 10 : 1) * Math.max(1, Math.round((this.rate(v.pub) * 2 + this.pay(v.pub, STATIONS[0])) * (this.has('boar') ? 3 : 1) * (isStyle(v.pub, 'tap') ? 2 : 1) * (1 + this.ts().tips + guestTips(this.d.gxp ?? 0)) * this.happyMult()));
+    const tip = (gold ? 10 : 1) * Math.max(1, Math.round((this.rate(v.pub) * 2 + this.pay(v.pub, STATIONS[0])) * (this.has('boar') ? 1.5 : 1) * (isStyle(v.pub, 'tap') ? 2 : 1) * (1 + this.ts().tips + guestTips(this.d.gxp ?? 0)) * this.happyMult()));
     const bone = this.boneMult(v.pub) * (1 + this.ts().nighttips) * (tap && this.night && this.star('nighthunt') ? 2 : 1);
     if (this.night) (this.d.bones = (this.d.bones ?? 0) + bone), this.task('night', 1);
     else this.gain(tip);
@@ -6171,7 +6171,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   /** krígly za hygienu teď (se Zlatou modlou +25 %) */
   private kriglyNow(run = this.d.run) {
-    return Math.floor(kriglyFor(run, this.d.pubs.length) * (this.has('idol') ? 1.25 : 1) * (1 + this.ts().krigly + kKrigly(this.kl('krigly'))));
+    return Math.floor(kriglyFor(run, this.d.pubs.length) * (this.has('idol') ? 1.15 : 1) * (1 + this.ts().krigly + kKrigly(this.kl('krigly'))));
   }
 
   shopSub: 'up' | 'decor' | 'bones' = 'up';
@@ -6707,7 +6707,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** krígly teď bez zaokrouhlení (pro plynulý ukazatel) */
   private kriglyCont() {
     const base = 1e5 * ACT_STEP ** (this.d.pubs.length - 1);
-    return 2 * (this.d.run / base) ** 0.25 * (this.has('idol') ? 1.25 : 1) * (1 + this.ts().krigly + kKrigly(this.kl('krigly')));
+    return 2 * (this.d.run / base) ** 0.25 * (this.has('idol') ? 1.15 : 1) * (1 + this.ts().krigly + kKrigly(this.kl('krigly')));
   }
 
   /** šířka pilulky hygieny vpravo nahoře v hospodě (0 = není vidět) – pilulka úkolu se vejde vedle ní */

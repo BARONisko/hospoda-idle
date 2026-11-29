@@ -1778,5 +1778,12 @@
  "ve skladu · patří na zeď": "in storage · goes on the wall",
  "ve skladu · patří na podlahu": "in storage · goes on the floor",
  "Punč navíc: +{p} % výdělku za hodinu, nejvíc +{m} % (teď +{n} %)": "Extra punch: +{p}% income per hour, up to +{m}% (now +{n}%)",
- "Vystav nejvýš 5 ozdob. Bonusy platí vždy.": "Display up to 5 items. Bonuses always count."
+ "Vystav nejvýš 5 ozdob. Bonusy platí vždy.": "Display up to 5 items. Bonuses always count.",
+ "spropitné ×1,5": "tips ×1.5",
+ "výdělek offline o 2 h déle": "offline income 2 h longer",
+ "odměny z událostí ×1,5": "event rewards ×1.5",
+ "všechny cykly o 5 % kratší": "all cycles 5 % shorter",
+ "výdělek +15 %": "income +15 %",
+ "schopnost manažera trvá 1,5× déle": "manager skill lasts 1.5× longer",
+ "krígly z hygieny +15 %": "tankards from inspection +15 %"
 }

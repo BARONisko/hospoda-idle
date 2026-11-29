@@ -1778,5 +1778,12 @@
  "ve skladu · patří na zeď": "倉庫 · 壁用",
  "ve skladu · patří na podlahu": "倉庫 · 床用",
  "Punč navíc: +{p} % výdělku za hodinu, nejvíc +{m} % (teď +{n} %)": "追加パンチ：1時間ごとに収入+{p}%、最大+{m}%（現在+{n}%）",
- "Vystav nejvýš 5 ozdob. Bonusy platí vždy.": "飾れるのは5つまで。ボーナスは常に有効。"
+ "Vystav nejvýš 5 ozdob. Bonusy platí vždy.": "飾れるのは5つまで。ボーナスは常に有効。",
+ "spropitné ×1,5": "チップ ×1.5",
+ "výdělek offline o 2 h déle": "オフライン収入 +2 時間",
+ "odměny z událostí ×1,5": "イベント報酬 ×1.5",
+ "všechny cykly o 5 % kratší": "全サイクル 5 % 短縮",
+ "výdělek +15 %": "収入 +15 %",
+ "schopnost manažera trvá 1,5× déle": "マネージャースキル 1.5× 長持ち",
+ "krígly z hygieny +15 %": "衛生検査のジョッキ +15 %"
 }
