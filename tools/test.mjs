@@ -273,7 +273,10 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     if (!(h >= 1 && h < 1.1)) bad.push('hodina výdělku = ' + h);
     if (!s.alertRaw('tasks')) bad.push('tečka u Úkolů');
     s.punchWin(); const n = s.awayObjs.length; if (n < 20) bad.push('okno ' + n);
-    const g0 = s.d.gems ?? 0; s.punchTake(0); s.punchTake(0);
+    const pay0 = s.pay(s.d.pubs[0], s.cards[0].def), g0 = s.d.gems ?? 0; s.punchTake(0); s.punchTake(0);
+    // každý vypitý milník = +2,5 % výdělku (jen o Vánocích; v testu sezóna neběží → 0, logika z core)
+    if (Math.abs(P.punchPct(s.punch()) - P.PUNCH_STEP) > 1e-9 || Math.abs(P.punchPct({ got: [...P.PUNCH.keys()] }) - 0.25) > 1e-9 || P.punchPct(undefined) !== 0) bad.push('bonus za milníky');
+    if (s.punchPct() !== 0 || s.pay(s.d.pubs[0], s.cards[0].def) !== pay0) bad.push('bonus punče mimo Vánoce');
     if ((s.d.gems ?? 0) - g0 !== P.PUNCH[0].rew.gems) bad.push('odměna 1');
     s.punch().s = 4 * 3600; const s0 = s.punch().s, c0 = s.d.coins; s.punchTake(1);
     if (!(s.d.coins > c0) || s.punch().s !== s0) bad.push('odměna v coins se počítá do punče');

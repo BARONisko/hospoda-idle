@@ -26,13 +26,13 @@ export type PunchRew = { gems?: number; coinsH?: number; bonesH?: number; decor?
 // kdo přijde jednou denně (offline strop 8 h), dopije za ~30 dní, dvakrát denně za ~15, nejrychleji to jde za 10 dní.
 export const PUNCH: { h: number; rew: PunchRew }[] = [
   { h: 1, rew: { gems: 5 } },
-  { h: 4, rew: { coinsH: 2 } },
+  { h: 4, rew: { coinsH: 4 } },
   { h: 10, rew: { gems: 10 } },
-  { h: 20, rew: { bonesH: 2, coinsH: 2 } },
+  { h: 20, rew: { bonesH: 2, coinsH: 4 } },
   { h: 40, rew: { gems: 10 } },
-  { h: 70, rew: { coinsH: 4 } },
+  { h: 70, rew: { coinsH: 8 } },
   { h: 105, rew: { gems: 15 } },
-  { h: 145, rew: { bonesH: 4, coinsH: 6 } },
+  { h: 145, rew: { bonesH: 4, coinsH: 8 } },
   { h: 190, rew: { gems: 30 } },
   { h: 240, rew: { gems: 50, decor: true } },
 ];
@@ -49,6 +49,11 @@ export const punchVisitIn = (rnd = Math.random()) => 150 + rnd * 120;
 export function punchBonus(st: PunchState, secs: number) {
   if (secs > 0) st.s = Math.min(PUNCH_MAX_H * 3600, st.s + secs);
 }
+/** každý vyzvednutý milník přidá tolik k výdělku do konce Vánoc (10 milníků = +25 %, tolik dávaly Vánoce dřív všem hned).
+ *  Petr 29. 11.: slabší hráč nemá proti dřívějším +25 % tratit – bonus si teď postupně „vypije“. Kotlík to neurychlí
+ *  (body = coins ÷ výdělek za sekundu). */
+export const PUNCH_STEP = 0.025;
+export const punchPct = (st?: PunchState) => PUNCH_STEP * (st?.got.length ?? 0);
 export const PUNCH_MAX_H = PUNCH[PUNCH.length - 1].h;
 /** nejvýš tolik sekund nevyčerpaného času se drží v zásobě (dlouhá nepřítomnost, přetočené hodiny) */
 export const PUNCH_GAIN_CAP_S = 24 * 3600;

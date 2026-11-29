@@ -20,7 +20,7 @@ type Bundle = 'starter' | 'xmas' | 'milestone';
 import { msStart, msLive, msUntil, MS_GEMS, MS_SKIP_H, MS_PASS_DAYS, vcNow, vcAdd, vcReady, VC_GOAL, VC_GEMS, VC_H, starterHyg, starterUntil, starterLive, STARTER_GEMS, STARTER_PASS_DAYS, STARTER_LOOK_GEMS, xmasLive, xmasUntil, xmasKey, XMAS_GEMS, XMAS_PASS_DAYS, GEM_PACKS, packGems, coinVidLeft, coinVidUse, COIN_VID_MIN, popDue, popShown } from '../core/offers';
 import { season, SEASONS, seasonBonus } from '../core/season';
 import { TITLES, TitleCtx, titleText, titlesSync, rivalTitle, santaDay, SANTA_GEMS } from '../core/titles';
-import { PunchState, PunchRew, PUNCH, PUNCH_MAX_H, PUNCH_CAROL_S, PUNCH_KRAMPUS_S, PUNCH_CAROL_STAY, PUNCH_KRAMPUS_STAY, PUNCH_KRAMPUS_P, PUNCH_CAROL_COIN_MIN, PUNCH_KRAMPUS_COIN_MIN, punchVisitIn, punchBonus, punchSync, punchAdd, punchHours, punchCan, punchAny, punchClaim, punchNext } from '../core/punch';
+import { PunchState, PunchRew, PUNCH, PUNCH_MAX_H, PUNCH_CAROL_S, PUNCH_KRAMPUS_S, PUNCH_CAROL_STAY, PUNCH_KRAMPUS_STAY, PUNCH_KRAMPUS_P, PUNCH_STEP, punchPct, PUNCH_CAROL_COIN_MIN, PUNCH_KRAMPUS_COIN_MIN, punchVisitIn, punchBonus, punchSync, punchAdd, punchHours, punchCan, punchAny, punchClaim, punchNext } from '../core/punch';
 /** kdy přijde sezónní host (karta ve Sbírce, dokud ho hráč neviděl; data podle core/season.ts) */
 const SEASON_WHEN: Record<string, string> = { monk: t('1. 12. – 6. 1.'), muertos0: t('20. 10. – 3. 11.'), brewer: t('15. 9. – 10. 10.') };
 import { VISITORS, Visitor, VisitCtx, VIS_GOLD, VIS_GEMS_DAY, visGems } from '../game/visitors';
@@ -1807,6 +1807,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     if (seal) mul.push([t('Chrám'), 1 + seal]);
     if (cupMult(d.league) > 1) mul.push([t('Ligový pohár'), cupMult(d.league)]);
     if (season && seasonBonus()) mul.push([SEASONS[season].name, 1 + seasonBonus()]);
+    if (this.punchPct()) mul.push([t('Vánoční punč'), 1 + this.punchPct()]);
     if (adMult(d.adv) > 1) mul.push([t('Reklamní kampaň'), adMult(d.adv)]);
     if (passOn(d.pass)) mul.push([t('Štamgast'), paidMult(d.adv, d.pass) / adMult(d.adv)]);
     if (this.evBoostUntil > Date.now()) mul.push([t('Upíří hodina'), 2]);
@@ -5819,7 +5820,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** výdělek stanice za cyklus (úroveň, milníky, hospoda, vylepšení) */
   private pay(p: PubState, def: StationDef) {
     const lvl = p.st[def.id]?.lvl ?? 0;
-    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (1 + seasonBonus()) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
+    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (1 + seasonBonus() + this.punchPct()) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
   }
 
   // ---------- obchod s krígly ----------
@@ -7020,6 +7021,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   punchOn() {
     return season === 'xmas' && (this.d.tut ?? -1) < 0;
   }
+  /** bonus výdělku z vypitých milníků (jen o Vánocích) */
+  punchPct() {
+    return season === 'xmas' && this.d.punch ? punchPct(this.d.punch) : 0;
+  }
   /** event je vidět: běží, nebo skončil a zbývá nevyzvednutá odměna (do konce ledna, pak ročník zmizí) */
   punchShow() {
     return this.punchOn() || ((this.d.tut ?? -1) < 0 && !!this.d.punch && this.d.punch.y === xmasKey() && punchAny(this.d.punch));
@@ -7212,7 +7217,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     g.fillStyle(col('ink')).fillRoundedRect(bx, by + 6, bw, bh, 16);
     g.fillStyle(col('dusk')).fillRoundedRect(bx, by, bw, bh, 16);
     g.lineStyle(4, col('gold')).strokeRoundedRect(bx, by, bw, bh, 16);
-    g.fillStyle(col('pine')).fillRoundedRect(bx + 10, by + 10, bw - 20, 112, 12);
+    g.fillStyle(col('pine')).fillRoundedRect(bx + 10, by + 10, bw - 20, 138, 12);
     const T = (x: number, y: number, s2: string, size: number, c: string, ox = 0, oy = 0) => {
       const o = this.add.text(x, y, s2, txt(size, c)).setOrigin(ox, oy).setDepth(D + 2);
       objs.push(o);
@@ -7226,6 +7231,9 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     T(bx + 24, by + 54, nx ? t('{a} / {b} h tvého výdělku', { a: hrs(punchHours(st)), b: nx.h }) : t('Všechno vypito!'), 20, PAL.bone);
     const how = T(bx + 24, by + 90, t('Kotlík plní výdělek hospody, koledník a Krampus u stromku.'), 16, PAL.bone);
     how.setScale(Math.min(1, (bw - 48) / how.width));
+    const pct = (x: number) => String(Math.round(x * 1000) / 10);
+    const bon = T(bx + 24, by + 116, t('Každý vypitý milník: +{p} % výdělku do konce Vánoc (teď +{n} %)', { p: pct(PUNCH_STEP), n: pct(punchPct(st)) }), 16, PAL.gold);
+    bon.setScale(Math.min(1, (bw - 48) / bon.width));
     const N = PUNCH.length;
     const state = (i: number) => (st.got.includes(i) ? 'got' : punchCan(st, i) ? 'can' : 'no');
     const tap = (x: number, y: number, w: number, h: number, i: number) => {
@@ -7233,7 +7241,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       z.on('pointerdown', () => (state(i) === 'can' ? (this.punchTake(i), again()) : sfx.error()));
       objs.push(z);
     };
-    const y0 = by + 134;
+    const y0 = by + 160;
     // A: seznam milníků pod sebou (jako sezónní pass), nahoře pruh k dalšímu milníku
     const bar = bw - 48;
     g.fillStyle(col('ink')).fillRoundedRect(bx + 24, y0 + 4, bar, 22, 8);
