@@ -18,7 +18,8 @@ import { ads } from '../core/ads';
 import { iap, ProductId, PRODUCTS, onIapReady } from '../core/shop';
 type Bundle = 'starter' | 'xmas' | 'milestone';
 import { msStart, msLive, msUntil, MS_GEMS, MS_SKIP_H, MS_PASS_DAYS, vcNow, vcAdd, vcReady, VC_GOAL, VC_GEMS, VC_H, starterHyg, starterUntil, starterLive, STARTER_GEMS, STARTER_PASS_DAYS, STARTER_LOOK_GEMS, xmasLive, xmasUntil, xmasKey, XMAS_GEMS, XMAS_PASS_DAYS, GEM_PACKS, packGems, coinVidLeft, coinVidUse, COIN_VID_MIN, popDue, popShown } from '../core/offers';
-import { season, SEASONS, SEASON_BONUS } from '../core/season';
+import { season, SEASONS, seasonBonus } from '../core/season';
+import { PunchState, PunchRew, PUNCH, PUNCH_MAX_H, punchSync, punchAdd, punchHours, punchCan, punchAny, punchClaim, punchNext } from '../core/punch';
 /** kdy přijde sezónní host (karta ve Sbírce, dokud ho hráč neviděl; data podle core/season.ts) */
 const SEASON_WHEN: Record<string, string> = { monk: t('1. 12. – 6. 1.'), muertos0: t('20. 10. – 3. 11.'), brewer: t('15. 9. – 10. 10.') };
 import { VISITORS, Visitor, VisitCtx, VIS_GOLD, VIS_GEMS_DAY, visGems } from '../game/visitors';
@@ -48,6 +49,8 @@ import { ACHIEVEMENTS, GUEST_NAMES, TaskKind, newDaily, taskText, today, WeekKin
 /** hvězdičky podniku: do ★5 pět políček, pak deset */
 const rkStars = (n: number) => '★'.repeat(n) + '☆'.repeat((n >= 5 ? 10 : 5) - n);
 
+/** vánoční stromek z Vánočního punče (výzdoba napořád, jen vzhled) */
+const XTREE = { id: 'xtree', frame: 'xmasTree', x: 3.2, y: 10.2 };
 const W = 540;
 /** kolik talířů z kuchyně může čekat na číšníky */
 const FOOD_CAP = 6;
@@ -674,6 +677,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     this.night = this.nightNow();
     this.views.forEach((v) => v.setNight(this.night));
     this.views.forEach((v) => v.showDecor(DECOR.filter((x) => this.has(x.id))));
+    if (this.d.xtree) this.views.forEach((v) => v.showDecor([XTREE]));
     const vq = new URLSearchParams(location.search).get('visit');
     if (vq !== null) this.time.delayedCall(900, () => this.visit(VISITORS[Number(vq) % VISITORS.length]));
 
@@ -1387,7 +1391,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   private alertRaw(id: string) {
     if (id === 'shop') return this.shopOffer().some((u) => u.cost <= this.d.coins);
-    if (id === 'tasks') return this.claimable();
+    if (id === 'tasks') return this.claimable() || (this.punchOn() && punchAny(this.punch()));
     if (id === 'book') return this.achClaimable();
     if (id === 'brew') return this.brewFull();
     if (id === 'keeper') return this.skillPoints() > 0;
@@ -1738,7 +1742,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const seal = sealBonus(d.temple?.boss ?? 0, d.temple?.old);
     if (seal) mul.push([t('Chrám'), 1 + seal]);
     if (cupMult(d.league) > 1) mul.push([t('Ligový pohár'), cupMult(d.league)]);
-    if (season) mul.push([SEASONS[season].name, 1 + SEASON_BONUS]);
+    if (season && seasonBonus()) mul.push([SEASONS[season].name, 1 + seasonBonus()]);
     if (adMult(d.adv) > 1) mul.push([t('Reklamní kampaň'), adMult(d.adv)]);
     if (passOn(d.pass)) mul.push([t('Štamgast'), paidMult(d.adv, d.pass) / adMult(d.adv)]);
     if (this.evBoostUntil > Date.now()) mul.push([t('Upíří hodina'), 2]);
@@ -2797,6 +2801,15 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.shopObjs.push(b.bg, b.label, b.zone);
       y2 += RH;
     }
+    // Vánoční punč: řádek pod passem (jen o Vánocích)
+    if (this.punchOn()) {
+      const ps = this.punch(), pn = punchNext(ps);
+      this.row(y2, RH, D, '🎄 ' + t('Vánoční punč'), pn ? t('{a} / {b} h tvého výdělku', { a: Math.floor(punchHours(ps) * 10) / 10, b: pn.h }) : t('Všechno vypito!'), 'green', PAL.gold);
+      const b = this.btn(W - 172, y2 + 10, 150, 54, () => this.punchWin(), D + 2);
+      this.drawBtn(b, t('Otevřít'), true, punchAny(ps) ? 'green' : 'amber');
+      this.shopObjs.push(b.bg, b.label, b.zone);
+      y2 += RH;
+    }
     // ★8: Relikviář (návrh C)
     if ((R?.star ?? 0) >= RELIC_STAR) {
       this.row(y2, RH, D, t('Relikviář'), t('{a} / {b} relikvií z Chrámu', { a: this.d.relics?.length ?? 0, b: RELICS.length }), 'ink', PAL.sky);
@@ -3522,6 +3535,11 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   /** vyskakovací nabídka: nejvýš jedna za spuštění hry, ne v prvních minutách (pravidlo uživatele) */
   private offerTick() {
+    // Vánoční punč: jednou ohlásit, kde ho hráč najde (ne přes otevřené okno)
+    if (this.punchOn() && !this.punch().seen && !this.awayObjs.length && !this.shopObjs.length && this.views[0]) {
+      this.punch().seen = true;
+      this.banner(this.views[0].cam, t('Vánoční punč začal! Najdeš ho v Úkolech.'), true);
+    }
     if (!iap.available) return;
     if (this.awayObjs.length || this.shopObjs.length || this.guideCur || this.ev.active || this.sheet >= 0 || (this.d.tut ?? -1) >= 0 || this.dartsOpen) return;
     const id = popDue(this.d.offers, this.d.stats.prestiges, this.starterFrom());
@@ -5663,7 +5681,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   /** výdělek stanice za cyklus (úroveň, milníky, hospoda, vylepšení) */
   private pay(p: PubState, def: StationDef) {
     const lvl = p.st[def.id]?.lvl ?? 0;
-    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (season ? 1 + SEASON_BONUS : 1) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
+    return payout(def, Math.max(1, lvl)) * actMult(p.act) * upMult(this.d.up, p.act, def.id) * (this.boosted(p) ? BOOST_MULT : 1) * (1 + KRIGL_BONUS * this.kAll()) * (this.evBoostUntil > Date.now() ? 2 : 1) * kCthulhu(this.kl('cthulhu'), this.d.cthOld ?? 0) * (1 + seasonBonus()) * (1 + (this.has('portrait') ? 0.1 : 0) + (this.has('fireplace') ? 0.25 : 0)) * (this.ev ? this.ev.brawlMult(this.d.pubs.indexOf(p)) : 1) * (1 + (this.d.brew ? brewBonus(this.d.brew) : 0)) * (1 + this.ts().income) * (1 + sealBonus(this.d.temple?.boss ?? 0, this.d.temple?.old)) * paidMult(this.d.adv, this.d.pass) * cupMult(this.d.league) * styleSupplyMult(this.d.pubs, p, def.id) * starMult(this.d.stars, p.act) * ((p.adx?.[def.id] ?? 0) > Date.now() ? 2 : 1) * ((this.d.rushU ?? 0) > Date.now() ? this.d.rushM ?? 5 : 1);
   }
 
   // ---------- obchod s krígly ----------
@@ -6086,6 +6104,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     this.d.run += n;
     const L = this.d.league;
     if (L) L.me += n * (1 + (boost ?? (fxOn(L.boostFrom, LG_BOOST.ms) ? 1 : 0)));
+    this.punchGain(n);
     this.task('earn', n);
   }
 
@@ -6841,6 +6860,128 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     sfx.click();
   }
 
+  // ---------- Vánoční punč (core/punch.ts): milníky ve vlastním výdělku hráče ----------
+  /** běží event? (Vánoce 1. 12. – 6. 1., po návodu) */
+  punchOn() {
+    return season === 'xmas' && (this.d.tut ?? -1) < 0;
+  }
+  /** stav eventu pro letošní ročník */
+  punch(): PunchState {
+    return (this.d.punch = punchSync(this.d.punch, xmasKey()));
+  }
+  /** krátký údaj do horní lišty (místo „Vánoce +25 %“): postup k dalšímu milníku */
+  private punchInfo(): string | null {
+    if (!this.punchOn()) return null;
+    const st = this.punch(), nx = punchNext(st);
+    return '🎄 ' + (nx ? `${Math.floor(punchHours(st) * 10) / 10} / ${nx.h} h` : `${PUNCH_MAX_H} h ✓`);
+  }
+  private punchRate = 0;
+  private punchRateAt = -1e9;
+  /** výdělek → body eventu (výdělek za sekundu se přepočítá nejvýš 1× za sekundu) */
+  private punchGain(n: number) {
+    if (!this.punchOn()) return;
+    if (this.time.now - this.punchRateAt > 1000) {
+      this.punchRateAt = this.time.now;
+      const p0 = this.d.pubs[0];
+      this.punchRate = Math.max(this.totalRate(), p0 ? this.pay(p0, STATIONS[0]) / STATIONS[0].cycle : 0);
+    }
+    const st = this.punch(), had = punchAny(st);
+    punchAdd(st, n, this.punchRate);
+    if (!had && punchAny(st) && !this.awayObjs.length && this.views[0]) this.banner(this.views[0].cam, t('Vánoční punč: odměna čeká v Úkolech!'));
+  }
+  private punchRewFix(r: PunchRew): PunchRew {
+    const o = { ...r };
+    if (o.bonesH && !this.rewOpen('bones')) (o.coinsH = (o.coinsH ?? 0) + o.bonesH * 2), delete o.bonesH;
+    return o;
+  }
+  private punchRewTxt(r0: PunchRew, sep = ' · ') {
+    const r = this.punchRewFix(r0), out: string[] = [];
+    if (r.decor) out.push('🎄 ' + t('vánoční stromek napořád'));
+    if (r.gems) out.push(`💎 ${r.gems}`);
+    if (r.coinsH) out.push(`🪙 ${t('{h} h výdělku', { h: r.coinsH })}`);
+    if (r.bonesH) out.push(`🦴 ${t('{h} h kostí', { h: r.bonesH })}`);
+    return out.join(sep);
+  }
+  private punchTake(i: number) {
+    const st = this.punch(), r0 = punchClaim(st, i);
+    if (!r0) return sfx.error();
+    const r = this.punchRewFix(r0);
+    this.d.gems = (this.d.gems ?? 0) + (r.gems ?? 0);
+    if (r.coinsH) this.gain(this.hoursIncome(r.coinsH));
+    // zk-ok: punč: r prošlo punchRewFix (bez Kostnice coins)
+    if (r.bonesH) this.d.bones = (this.d.bones ?? 0) + Math.max(10, Math.round(this.bonesPerSec() * 3600 * r.bonesH));
+    if (r.decor) {
+      this.d.xtree = true;
+      this.views.forEach((v) => v.showDecor([XTREE]));
+    }
+    meter.track('punch_claim', { i });
+    store(this.d);
+    sfx.fanfare();
+    this.banner(this.views[0].cam, t('Vánoční punč: {r}', { r: this.punchRewTxt(r0) }));
+  }
+  /** okno eventu: návrh A (seznam milníků pod sebou), vybral Petr 29. 11. 2026 */
+  punchWin() {
+    const st = this.punch();
+    this.closeShop();
+    const D = 520, objs: Phaser.GameObjects.GameObject[] = [];
+    const close = () => {
+      objs.forEach((o) => o.destroy());
+      this.awayObjs = [];
+    };
+    const again = () => (close(), this.punchWin());
+    objs.push(this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setDepth(D).setInteractive().on('pointerdown', () => 0));
+    const bx = 10, bw = W - 20, by = 60, bh = H - 130;
+    const g = this.add.graphics().setDepth(D + 1);
+    objs.push(g);
+    g.fillStyle(col('ink')).fillRoundedRect(bx, by + 6, bw, bh, 16);
+    g.fillStyle(col('dusk')).fillRoundedRect(bx, by, bw, bh, 16);
+    g.lineStyle(4, col('gold')).strokeRoundedRect(bx, by, bw, bh, 16);
+    g.fillStyle(col('pine')).fillRoundedRect(bx + 10, by + 10, bw - 20, 112, 12);
+    const T = (x: number, y: number, s2: string, size: number, c: string, ox = 0, oy = 0) => {
+      const o = this.add.text(x, y, s2, txt(size, c)).setOrigin(ox, oy).setDepth(D + 2);
+      objs.push(o);
+      return o;
+    };
+    const days = Math.max(0, Math.ceil((xmasUntil() - Date.now()) / 86400_000));
+    const hrs = (h: number) => (h < 10 ? String(Math.floor(h * 10) / 10).replace('.', ',') : String(Math.floor(h)));
+    T(bx + 24, by + 16, '🎄 ' + t('Vánoční punč'), 28, PAL.gold);
+    T(bx + bw - 24, by + 22, t('ještě {d} dní', { d: days }), 18, PAL.bone, 1);
+    const nx = punchNext(st);
+    T(bx + 24, by + 54, nx ? t('{a} / {b} h tvého výdělku', { a: hrs(punchHours(st)), b: nx.h }) : t('Všechno vypito!'), 20, PAL.bone);
+    const how = T(bx + 24, by + 90, t('Hospoda vydělává, kotlík se plní. Každý hráč svým tempem.'), 16, PAL.bone);
+    how.setScale(Math.min(1, (bw - 48) / how.width));
+    const N = PUNCH.length;
+    const state = (i: number) => (st.got.includes(i) ? 'got' : punchCan(st, i) ? 'can' : 'no');
+    const tap = (x: number, y: number, w: number, h: number, i: number) => {
+      const z = this.add.zone(x, y, w, h).setOrigin(0).setDepth(D + 3).setInteractive();
+      z.on('pointerdown', () => (state(i) === 'can' ? (this.punchTake(i), again()) : sfx.error()));
+      objs.push(z);
+    };
+    const y0 = by + 134;
+    // A: seznam milníků pod sebou (jako sezónní pass), nahoře pruh k dalšímu milníku
+    const bar = bw - 48;
+    g.fillStyle(col('ink')).fillRoundedRect(bx + 24, y0 + 4, bar, 22, 8);
+    if (nx ? nx.f > 0 : true) g.fillStyle(col('maroon')).fillRoundedRect(bx + 24, y0 + 4, Math.max(16, bar * (nx ? nx.f : 1)), 22, 8);
+    const RH = 82, top = y0 + 40;
+    for (let i = 0; i < N; i++) {
+      const y = top + i * RH, s3 = state(i), m = PUNCH[i];
+      g.fillStyle(col(s3 === 'can' ? 'green' : 'slate'), s3 === 'got' ? 0.45 : 1).fillRoundedRect(bx + 14, y, bw - 28, RH - 10, 10);
+      if (s3 === 'can') g.lineStyle(4, col('mint')).strokeRoundedRect(bx + 14, y, bw - 28, RH - 10, 10);
+      g.fillStyle(col(s3 === 'no' ? 'ink' : 'maroon')).fillCircle(bx + 56, y + (RH - 10) / 2, 30);
+      T(bx + 56, y + (RH - 10) / 2, `${m.h} h`, 19, s3 === 'no' ? PAL.fog : PAL.gold, 0.5, 0.5);
+      const rt = T(bx + 100, y + (RH - 10) / 2, this.punchRewTxt(m.rew), 21, PAL.bone, 0, 0.5);
+      rt.setScale(Math.min(1, (bw - 250) / rt.width));
+      T(bx + bw - 28, y + (RH - 10) / 2, s3 === 'got' ? '✓' : s3 === 'can' ? t('Vybrat') : '🔒', s3 === 'can' ? 18 : 20, s3 === 'no' ? PAL.fog : PAL.mint, 1, 0.5);
+      tap(bx + 14, y, bw - 28, RH - 10, i);
+    }
+    const cb = this.btn(W / 2 - 90, by + bh - 72, 180, 58, close, D + 3);
+    this.drawBtn(cb, t('Zavřít'), true, 'slate');
+    objs.push(cb.bg, cb.label, cb.zone);
+    this.awayObjs = objs;
+    this.awayClose = close;
+    sfx.click();
+  }
+
   /** sezónní pass: body (jen v běžící sezóně) */
   private spPts(kind: SPassKind) {
     this.d.spass = spassAdd(this.d.spass, kind);
@@ -7449,7 +7590,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const dayOn = !!this.d.nightInfo || this.night;
     const left = Math.ceil(((this.d.tut ?? -1) >= 0 ? DAY_MS : phaseLeft()) / 1000);
     const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-    const info = [dayOn ? `${this.night ? t('Noc') : t('Den')} ${clock}  ·  ${t('kosti: {n}', { n: big(this.d.bones ?? 0) })}` : '', season ? `${SEASONS[season].name} +${SEASON_BONUS * 100} %` : ''].filter(Boolean).join('  ·  ');
+    const info = [dayOn ? `${this.night ? t('Noc') : t('Den')} ${clock}  ·  ${t('kosti: {n}', { n: big(this.d.bones ?? 0) })}` : '', this.punchInfo() ?? (season && seasonBonus() ? `${SEASONS[season].name} +${seasonBonus() * 100} %` : '')].filter(Boolean).join('  ·  ');
     this.infoText.setText(info).setX(this.rateText.x + this.rateText.displayWidth + 14);
     this.infoText.setColor(this.night ? PAL.ice : PAL.fog).setScale(1);
     this.infoText.setScale(Math.min(1, (right - this.infoText.x) / Math.max(1, this.infoText.width))).setVisible(!!info && this.infoText.scale > 0.45);

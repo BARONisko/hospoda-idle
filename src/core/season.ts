@@ -22,3 +22,6 @@ function detect(d = new Date()): SeasonId | null {
 
 /** aktuální sezóna (zjistí se při startu hry) */
 export const season: SeasonId | null = detect();
+
+/** bonus výdělku běžící sezóny: Vánoce ho od 29. 11. 2026 nemají – nahradil ho event Vánoční punč (core/punch.ts) */
+export const seasonBonus = () => (season && season !== 'xmas' ? SEASON_BONUS : 0);

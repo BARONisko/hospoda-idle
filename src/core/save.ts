@@ -152,6 +152,9 @@ export interface Save {
   goldG?: string[];
   /** po Rekonstrukci ukázat oslavu nové hvězdy */
   rekoMsg?: number;
+  /** Vánoční punč (src/core/punch.ts) a trvalý vánoční stromek z jeho posledního milníku */
+  punch?: import('./punch').PunchState;
+  xtree?: boolean;
   /** týdenní liga */
   league?: LeagueState;
   /** historie lig: [liga, výhra] posledních týdnů */

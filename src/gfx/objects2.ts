@@ -180,6 +180,27 @@ function piano(): PixelCanvas {
   return p.outline('ink');
 }
 
+/** vánoční stromek (poslední milník Vánočního punče) – zůstane v hospodě napořád */
+function xmasTree(): PixelCanvas {
+  const p = new PixelCanvas(22, 34);
+  p.rect(9, 28, 4, 5, 'rust');
+  p.rect(6, 32, 10, 2, 'blood');
+  // tři patra větví
+  for (const [top, h, w] of [[3, 9, 12], [9, 10, 16], [16, 13, 20]] as const)
+    for (let y = 0; y < h; y++) {
+      const half = Math.max(1, Math.round(((y + 1) / h) * (w / 2)));
+      p.hline(11 - half, 10 + half, top + y, y === h - 1 ? 'pine' : 'green');
+    }
+  for (let y = 5; y < 28; y += 3) p.set(8 + ((y * 5) % 7), y, 'pine');
+  // ozdoby a svíčky
+  for (const [x, y, c] of [[9, 8, 'scarlet'], [13, 12, 'gold'], [7, 15, 'sky'], [14, 18, 'scarlet'], [5, 22, 'gold'], [10, 21, 'white'], [16, 24, 'sky'], [8, 26, 'scarlet'], [12, 25, 'gold']] as const) p.set(x, y, c);
+  // hvězda
+  p.rect(10, 0, 2, 3, 'gold');
+  p.hline(9, 12, 1, 'gold');
+  p.set(10, 1, 'white');
+  return p.outline('ink');
+}
+
 function ring(): PixelCanvas {
   const p = new PixelCanvas(10, 10);
   p.ellipse(5, 6, 3.5, 3, 'gold');
@@ -412,6 +433,7 @@ export function buildObjects2(): Record<string, PixelCanvas> {
   o.fireplace = fireplace(0);
   o.fireplace1 = fireplace(1);
   o.piano = piano();
+  o.xmasTree = xmasTree();
   o.qRing = ring();
   o.qTeeth = teeth();
   o.qPhoto = photo();
