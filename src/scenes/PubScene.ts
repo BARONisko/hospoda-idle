@@ -3839,7 +3839,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       }
       yy += 72;
     }
-    if (this.gemPage === 0) {
+    // jen když už hráč Ligu má (Zkušebna K2: začátečník nesmí vidět zmínku o zamčené Lize)
+    if (this.gemPage === 0 && !this.tileLock('league')) {
       const f = add(this.add.text(W / 2, yy + 6, t('Časoskok se nepočítá do ligy ani do žebříčku.'), txt(17, PAL.fog)).setOrigin(0.5, 0).setDepth(D + 2));
       f.setScale(Math.min(1, (W - 40) / f.width));
     }
