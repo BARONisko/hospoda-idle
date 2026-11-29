@@ -21,6 +21,9 @@ node tools/zkusebna/bot.mjs dlouhy "$RUN" 600 cs & BOTS+=($!)
 wait "${BOTS[@]}"
 # automatické kontroly pravidel (docs/zkusebna/checklist.md) – ano/ne, nepočítají se do bodů, ale build jen když všechny prošly
 node tools/zkusebna/kontroly.mjs "$RUN" > "$RUN/kontroly.log" 2>&1 || true
+# K13 „Co když…?“: Zkušebna si sama klade otázky (kombinace okolností) a na každou pustí obecná pravidla obrazovky
+node tools/zkusebna/otazky.mjs "$RUN" > "$RUN/otazky.log" 2>&1 || true
+tail -1 "$RUN/otazky.log"
 tail -1 "$RUN/kontroly.log"
 python3 tools/zkusebna/human_half.py score "$RUN"
 echo

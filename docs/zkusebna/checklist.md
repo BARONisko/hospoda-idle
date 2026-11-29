@@ -25,6 +25,8 @@ Legenda: **auto** = Zkušebna kontroluje sama (ano/ne), **boti** = čísla z bot
 | K6b | V cizím jazyce není na obrazovce český text | auto |
 | K7 | Každý text v t() má překlad ve všech jazycích | auto |
 | K8 | Obsluha, hostinský a hosté mají stejnou velikost (i číšník poslaný s pivem hned po najmutí) | auto |
+| K12 | Cedule (nápisy) nezakryjí lištu úkolu, truhlu ani tlačítka – 12 jazyků, 1 i 3 hospody, schovaná lišta, milník | auto |
+| K13 | **Co když…?** Zkušebna si sama klade otázky (viz níže) a na každou pustí obecná pravidla obrazovky | auto |
 | K11 | Hra vyplní šířku na 3 displejích (360×640, 390×844, 412×915); snímky pro hodnotitele | auto + Fable |
 | – | Čitelnost, ostrý pixel art, šipky a cedule nepřekrývají lištu, krígl ani truhlu | Fable (snímky) |
 
@@ -47,6 +49,23 @@ Legenda: **auto** = Zkušebna kontroluje sama (ano/ne), **boti** = čísla z bot
 | | Kontrola | Kdo |
 |---|---|---|
 | – | Je jasné, co dělat; je to zábava; chce se vrátit; je chuť zaplatit (S, T, L, O, N, H, U…) | Fable + test na lidech |
+
+## K13 „Co když…?“ – jak si Zkušebna klade otázky
+Přidáno 29. 11. 2026 (Petr: „ať Zkušebna zkouší všechny možné případy“). Dřív každá kontrola nápisů zkoušela jen jeden stav
+(začátečník, 1 hospoda, lišta vidět) a překryv v jiném stavu prošel. Teď `tools/zkusebna/otazky.mjs`:
+
+1. **Okolnosti (OSY):** jazyk (12), displej (360×640, 412×915, tablet 800×1280), hospody (1–3), den/noc, začátečník/pokročilý,
+   lišta úkolu (vidět / zrovna schovaná / VIP pruh), truhla čeká/ne, cedule stylu ano/ne, okno (žádné, Menu, Obchod, Úkoly,
+   offline, Nastavení), nápis (žádný, nejdelší/nejkratší horní, nejdelší uprostřed, milník stanice, dva po sobě), událost.
+2. **Otázky:** z os se poskládají tak, aby se **každá dvojice** okolností potkala aspoň jednou (~80 otázek), k tomu 20
+   **náhodných** (každý běh jiné, semínko v otazky.md) a všechny, které **někdy selhaly** (`docs/zkusebna/otazky-pamet.json`,
+   hlídají navždy, aby se chyba nevrátila).
+3. **Obecná pravidla obrazovky** platí v každém stavu: P1 text mimo obrazovku, P2 překryv dvou textů (i z různých vrstev),
+   P3 nápis přes tlačítko / lištu úkolu / truhlu / ceduli stylu / VIP pruh, P4 chyba v konzoli, P5 písmo pod 8 px na displeji.
+4. Když se okolnost nepodaří nastavit (např. v noci není cedule stylu), otázka je „nešlo nastavit“, ne „prošlo“.
+5. **Nové otázky:** hodnotitel (Fable) po každém běhu navrhne aspoň 5 nových okolností (`review/otazky-navrh.md`), přidají se do OSY.
+
+Ručně: `node tools/zkusebna/otazky.mjs <běh> [počet náhodných]`, jedna otázka: `ZK_CASE='{"jazyk":"ru","hospody":"3",…}'`.
 
 ## Co Zkušebna nepozná (zůstává na lidech)
 Skutečné platby, skutečný slabý telefon (jen napodobený), jestli hra baví dlouhodobě, výřezy displeje (notch) na konkrétních telefonech.

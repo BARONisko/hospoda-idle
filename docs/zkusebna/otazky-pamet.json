@@ -1,0 +1,376 @@
+[
+ {
+  "c": {
+   "jazyk": "ru",
+   "displej": "412x915",
+   "hospody": "2",
+   "noc": "den",
+   "pokrok": "novacek",
+   "lista": "schovana",
+   "truhla": "ceka",
+   "styl": "ano",
+   "okno": "menu",
+   "napis": "zadny",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Особое предложение“ × „Драка! Гости уходят – тапай по драчунам!“"
+ },
+ {
+  "c": {
+   "jazyk": "ja",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "den",
+   "pokrok": "novacek",
+   "lista": "vip",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "nic",
+   "napis": "stred-dlouhy",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P3 nápis „Google Play ゲームに接続できません。後でもう一度お試しください“ přes truhla"
+ },
+ {
+  "c": {
+   "jazyk": "cs",
+   "displej": "360x640",
+   "hospody": "1",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "schovana",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "nic",
+   "napis": "zadny",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P3 nápis „Nájezd žab! Ťukej na ně!“ přes tlačítko 170,192 200×56"
+ },
+ {
+  "c": {
+   "jazyk": "cs",
+   "displej": "412x915",
+   "hospody": "2",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "ukoly",
+   "napis": "horni-kratky",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Týdenní výzva: Vyber spropitné od 300 ho“ × „12345: 12345!“"
+ },
+ {
+  "c": {
+   "jazyk": "cs",
+   "displej": "800x1280",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "pokrocily",
+   "lista": "videt",
+   "truhla": "ne",
+   "styl": "ne",
+   "okno": "menu",
+   "napis": "horni-dlouhy",
+   "udalost": "zadna"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „končí za 11 h 15 min“ × „Nový strom hostinského! Body máš zpátky,“"
+ },
+ {
+  "c": {
+   "jazyk": "en",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "den",
+   "pokrok": "novacek",
+   "lista": "videt",
+   "truhla": "ceka",
+   "styl": "ano",
+   "okno": "nastaveni",
+   "napis": "dva",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „How it works“ × „Landlord level 12345! +1 skill point and“"
+ },
+ {
+  "c": {
+   "jazyk": "en",
+   "displej": "800x1280",
+   "hospody": "1",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "schovana",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "obchod",
+   "napis": "milnik",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „tankards: 0 (+0 % income) · inspection +“ × „Beer Tap: income ×2!“"
+ },
+ {
+  "c": {
+   "jazyk": "pl",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "schovana",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "ukoly",
+   "napis": "stred-dlouhy",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Wyzwanie tygodnia: Zbierz napiwki od 300“ × „Kelnerzy sprzedani – zwrócono 12345 coin“"
+ },
+ {
+  "c": {
+   "jazyk": "pl",
+   "displej": "412x915",
+   "hospody": "1",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "vip",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "obchod",
+   "napis": "horni-dlouhy",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Wezwij sanepid“ × „Nowe drzewko karczmarza! Punkty wróciły,“"
+ },
+ {
+  "c": {
+   "jazyk": "ru",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "pokrocily",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ne",
+   "okno": "ukoly",
+   "napis": "milnik",
+   "udalost": "zadna"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „0 / 300 · награда: талисман + 5 кружек“ × „Пивной кран: доход ×2!“"
+ },
+ {
+  "c": {
+   "jazyk": "tr",
+   "displej": "360x640",
+   "hospody": "1",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "videt",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "ukoly",
+   "napis": "horni-dlouhy",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „← Menü“ × „Yeni meyhaneci ağacı! Puanların geri gel“"
+ },
+ {
+  "c": {
+   "jazyk": "tr",
+   "displej": "412x915",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "obchod",
+   "napis": "stred-dlouhy",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Müfettişi çağır“ × „Garsonlar satıldı – 12345 coins iade edi“"
+ },
+ {
+  "c": {
+   "jazyk": "ko",
+   "displej": "800x1280",
+   "hospody": "2",
+   "noc": "noc",
+   "pokrok": "pokrocily",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "nastaveni",
+   "napis": "horni-dlouhy",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „게임의 모든 것을 간단히“ × „새 주인장 트리! 포인트가 돌아왔고, 옛 명성이 이전 수입을 지켜줍니다.“"
+ },
+ {
+  "c": {
+   "jazyk": "zh",
+   "displej": "360x640",
+   "hospody": "2",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "videt",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "nic",
+   "napis": "horni-dlouhy",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „继续“ × „老板升到 12345 级！+1 技能点和 +12345 💎“"
+ },
+ {
+  "c": {
+   "jazyk": "zh",
+   "displej": "412x915",
+   "hospody": "1",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "vip",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "nastaveni",
+   "napis": "stred-dlouhy",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „玩法说明“ × „服务员已卖出 – 退还12345 coins。在酒头处重新雇用。“"
+ },
+ {
+  "c": {
+   "jazyk": "cs",
+   "displej": "800x1280",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "schovana",
+   "truhla": "ceka",
+   "styl": "ano",
+   "okno": "obchod",
+   "napis": "dva",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Dál“ × „Hostinský úroveň 12345! +1 bod dovednost“"
+ },
+ {
+  "c": {
+   "jazyk": "de",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "den",
+   "pokrok": "pokrocily",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ano",
+   "okno": "menu",
+   "napis": "dva",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Tempel“ × „Wirt Stufe 12345! +1 Fähigkeitspunkt und“"
+ },
+ {
+  "c": {
+   "jazyk": "pl",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "den",
+   "pokrok": "novacek",
+   "lista": "videt",
+   "truhla": "ne",
+   "styl": "ne",
+   "okno": "menu",
+   "napis": "milnik",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Oferta specjalna“ × „Nalewak: zarobek ×2!“"
+ },
+ {
+  "c": {
+   "jazyk": "pl",
+   "displej": "800x1280",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "schovana",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "nastaveni",
+   "napis": "horni-kratky",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „Ustawienia“ × „potwory płacą kośćmi, rano znów coins“"
+ },
+ {
+  "c": {
+   "jazyk": "ru",
+   "displej": "412x915",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "videt",
+   "truhla": "ceka",
+   "styl": "ne",
+   "okno": "nic",
+   "napis": "horni-kratky",
+   "udalost": "frogs"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P3 nápis „монстры платят костями, утром снова coin“ přes truhla"
+ },
+ {
+  "c": {
+   "jazyk": "ja",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "vip",
+   "truhla": "ceka",
+   "styl": "ano",
+   "okno": "ukoly",
+   "napis": "zadny",
+   "udalost": "gold"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „週間チャレンジ:客 300 人のチップを回収“ × „金の樽が転がってる!“"
+ },
+ {
+  "c": {
+   "jazyk": "en",
+   "displej": "360x640",
+   "hospody": "3",
+   "noc": "noc",
+   "pokrok": "novacek",
+   "lista": "vip",
+   "truhla": "ne",
+   "styl": "ne",
+   "okno": "nic",
+   "napis": "horni-kratky",
+   "udalost": "brawl"
+  },
+  "poprve": "2026-11-29",
+  "proc": "P2 „★ VIP 1 min · +2 h earnings“ × „monsters pay in bones, coins return in t“"
+ }
+]
