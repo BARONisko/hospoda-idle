@@ -210,6 +210,7 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
   // 5i) liga: výhra → postup a krígly, prohra → sestup
   const lg = await S(p, (s) => {
     s.d.krigle = 5000; s.d.gems = 0;
+    (s.d.menuOpen ??= []).push('league');
     const k0 = s.d.krigle;
     let L = s.league(); L.tier = 2; L.start -= 7 * 86400000; L.me = 1e30; s.leagueCheck();
     // odměny za výhru ve 2. lize: 60 💎, 2 % krígel (≥ 20), pohár +20 % výdělku na další týden
@@ -224,6 +225,15 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     return won && lost;
   });
   ok('liga: výhra = postup, 💎, krígly a pohár; prohra = sestup bez poháru', lg);
+  // 5i-zámek) zamčená liga se nevyhodnocuje: žádné okno, odměny ani postup (nový hráč první pondělí po instalaci)
+  ok('liga: zamčená se na konci týdne nevyhodnotí', await S(p, (s) => {
+    const open = s.d.menuOpen, hyg = s.d.stats.prestiges, g0 = s.d.gems, k0 = s.d.krigle;
+    s.d.menuOpen = []; s.d.stats.prestiges = 0;
+    const L = s.league(); L.tier = 3; L.start -= 7 * 86400000; L.me = 1e30; s.leagueCheck();
+    const r = !s.leagueResult && s.awayObjs.length === 0 && s.d.gems === g0 && s.d.krigle === k0 && s.d.league.tier === 1 && !s.d.league.cup && s.d.league.me === 0;
+    s.d.menuOpen = open; s.d.stats.prestiges = hyg;
+    return r;
+  }));
   // 5i0) krígly: utracené dál dávají bonus výdělku (hospoda 72)
   ok('krígly: utracené dál dávají bonus', await S(p, (s) => {
     s.d.krigle = 1000; s.d.kSpent = 0;

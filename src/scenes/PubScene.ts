@@ -323,6 +323,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   static iapHooked = false;
   create() {
     this.d = load();
+    this.prestigeBusy = false;
     // první spuštění: výběr jazyka (předvybraný jazyk telefonu) – návrh A, mřížka 2×6
     if (!langChosen() && (this.d.tut ?? (this.d.earned < 50 ? 0 : -1)) === 0) this.time.delayedCall(200, () => this.pickLang(true));
     setLayout((this.d.reko?.star ?? 0) >= 2);
@@ -1831,6 +1832,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     // hodiny vrácené dozadu (ws < start): týden se nevyhodnotí předčasně (dřív = krígly a 💎 znovu), počká se na skutečný konec
     if (!L || L.start < ws) {
       let tier = L?.tier ?? 1, cup = 0;
+      // Liga ještě zamčená (nový hráč): týden se nevyhodnocuje – žádné okno „Vyhrál jsi ligu“, 💎, krígly ani pohár
+      // (29. 11. 2026: první pondělí po vydání by okno a odměny dostal každý nový hráč). Začne se čistě od 1. ligy.
+      const locked = !!this.tileLock('league');
+      if (locked) (L = undefined), (tier = 1);
       if (L) {
         const rival = rivalTick(L, weekEnd(L));
         const win = L.me > rival, move = leagueMove(L.me, rival);
@@ -4788,7 +4793,12 @@ export class PubScene extends Phaser.Scene implements TempleHost {
 
   /** kolik hvězd stanic přibylo při poslední hygieně (nápis po restartu scény) */
   starMsg = 0;
+  /** hygiena právě proběhla a scéna se restartuje (create ho zase shodí) */
+  private prestigeBusy = false;
   private prestige() {
+    // dvojí ťuknutí na „Zavřít hospodu“ v jednom snímku (restart scény přijde až v dalším) nesmí dát dvě hygieny
+    if (this.prestigeBusy) return;
+    this.prestigeBusy = true;
     // schopnost „Sudová loterie“: 1–3 krígly navíc
     const k = this.kriglyNow() + (this.star('lottery') ? Phaser.Math.Between(1, 3) : 0);
     const lastRun = this.d.run;
