@@ -686,7 +686,10 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
   ok('3 hospody: záložka přepne hospodu', await S(p, (s) => s.sel === 2 && !s.views[0].cam.visible && s.views[2].cam.visible && s.cards.every((c) => c.pub === 2)));
   // styl hospody + zásobování: Pajzl s pípou na 50 = Pivnice a zásobuje vyšší hospody
   const r0 = await S(p, (s) => { s.d.pubs.forEach((q) => ['tap', 'kitchen', 'cellar', 'dice'].forEach((k) => (q.st[k] = { lvl: 10, auto: true, prog: 0 }))); return s.pay(s.d.pubs[2], s.cards[0].def); });
+  // A4: před 1. hygienou se cedule stylu neukazuje (výhoda platí), po ní ano
   await S(p, (s) => { s.d.pubs[0].st.tap.lvl = 50; s.selectPub(0); s.refresh(); });
+  ok('A4: cedule stylu až po 1. hygieně', await S(p, (s) => s.d.stats.prestiges === 0 && !s.styleSign.a.visible));
+  await S(p, (s) => { s.d.stats.prestiges = 1; s.refresh(); });
   ok('styl: Pajzl je Pivnice, svítí cedule stylu (karta je bez textu – návrh 4)', await S(p, (s) => s.styleSign.a.visible));
   ok('zásobování: pípa v Žabákovi vydělává víc', await S(p, (s, r) => s.pay(s.d.pubs[2], s.cards[0].def) > r * 1.25, r0));
   await S(p, (s) => { s.d.pubs[1].st.dice.lvl = 50; s.refresh(); });
@@ -705,6 +708,13 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
 {
   const p = await page('?fakeads=1');
   await S(p, (s) => { s.d.tut = -1; s.d.coins = 1e6; s.buy(0, s.cards[1].def); s.hire(0, s.cards[0].def); s.chestHudDraw(); });
+  // A4: nováček truhlu uvidí až po první události a první událost je zlatý sud (rvačka až po něm)
+  ok('A4: truhla až po první události, první událost zlatý sud', await S(p, (s) => {
+    const kinds = () => s.ev.host.baseKinds();
+    const r = !s.chestHud.img.visible && !s.alertRaw('special') && kinds().join() === 'gold' && s.ev.next >= 150;
+    s.d.stats.events = 1; s.chestHudDraw();
+    return r && kinds().includes('brawl');
+  }));
   ok('truhla: ikona v hospodě svítí', await S(p, (s) => s.chestHud.img.visible));
   await S(p, (s) => s.openShop('chest', false));
   ok('truhla: záložka se otevře', await S(p, (s) => s.shopObjs.length > 20));

@@ -327,6 +327,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   create() {
     this.d = load();
     this.prestigeBusy = false;
+    this.evFirst = false;
     // první spuštění: výběr jazyka (předvybraný jazyk telefonu) – návrh A, mřížka 2×6
     if (!langChosen() && (this.d.tut ?? (this.d.earned < 50 ? 0 : -1)) === 0) this.time.delayedCall(200, () => this.pickLang(true));
     setLayout((this.d.reko?.star ?? 0) >= 2);
@@ -649,7 +650,9 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       // zlato a rvačka hned, žáby po 1. hygieně, netopýr a banshee po 3. hygieně (dřív všech 5 v první půlhodině, pak 1 h nic nového)
       baseKinds: () => {
         const h = this.d.stats.prestiges;
-        return EVENT_KINDS.filter((k) => k === 'gold' || k === 'brawl' || (k === 'frogs' && h >= 1) || h >= 3);
+        // A4 (Petr 29. 11.: 7 novinek během 5 minut po návodu „se nesmí dít“): první událost je vždy zlatý sud, rvačka až po něm
+        const first = h === 0 && this.d.stats.events === 0;
+        return EVENT_KINDS.filter((k) => k === 'gold' || (k === 'brawl' && !first) || (k === 'frogs' && h >= 1) || h >= 3);
       },
       onEvent: (k, ok) => {
         if (!ok) return;
@@ -1416,7 +1419,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     if (id === 'book') return this.achClaimable();
     if (id === 'brew') return this.brewFull();
     if (id === 'keeper') return this.skillPoints() > 0;
-    if (id === 'special') return (chestReady(this.d.chest) && (this.d.tut ?? -1) < 0) || (passOn(this.d.pass) && (this.d.pass!.claim ?? '') < dayKey());
+    if (id === 'special') return (chestReady(this.d.chest) && this.chestShown()) || (passOn(this.d.pass) && (this.d.pass!.claim ?? '') < dayKey());
     if (id === 'darts') return !!this.d.darts && DART_UPS.some((u) => (this.d.darts!.up[u.id] ?? 0) < u.max && u.cost(this.d.darts!.up[u.id] ?? 0) <= this.d.darts!.pts);
     if (id === 'temple') return isWeekend() && !this.tileLock('temple') && templeState(this.d.temple).used < ROUNDS_PER_DAY && this.d.templeSeen !== dayKey();
     return false;
@@ -3197,7 +3200,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.chestHud = { img, dot, zone };
     }
     const h = this.chestHud;
-    const on = chestReady(this.d.chest) && (this.d.tut ?? -1) < 0;
+    const on = chestReady(this.d.chest) && this.chestShown();
     h.img.setPosition(x, y).setVisible(on);
     h.zone.setPosition(x - 32, y - 32).setVisible(on);
     this.chestBg?.clear();
@@ -6450,6 +6453,11 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.views[i].update(dt, open);
     });
     // během návodu nezačínají události (rvačka, žáby…) – nový hráč by nevěděl, co dělat
+    // A4: úplně první událost až zhruba v 5. minutě hry (dřív 40 s po návodu, hned vedle sklepa a truhly)
+    if (!this.evFirst && (this.d.tut ?? -1) < 0) {
+      this.evFirst = true;
+      if (this.d.stats.prestiges === 0 && this.d.stats.events === 0) this.ev.next = Math.max(this.ev.next, 200);
+    }
     if ((this.d.tut ?? -1) < 0 || this.ev.active) this.ev.update(dt);
     // první noc: jednou vysvětlit, že teď místo coins chodí kosti (až nebude otevřené jiné okno)
     if (this.night && !this.d.nightInfo && !this.awayObjs.length) {
@@ -7564,6 +7572,11 @@ export class PubScene extends Phaser.Scene implements TempleHost {
   styleSign?: { g: Phaser.GameObjects.Graphics; a: Phaser.GameObjects.Text; b: Phaser.GameObjects.Text };
   /** cedule stylu nahoře v hospodě (název stylu, výhoda, bonus za různé styly) */
   /** do první hygieny klidnější obrazovka: nejvýš jedna červená tečka */
+  /** A4: truhla dne se nováčkovi ukáže až po první události (zlatý sud kolem 5. minuty), ne hned po návodu */
+  private chestShown() {
+    return (this.d.tut ?? -1) < 0 && (this.d.stats.events > 0 || this.d.stats.prestiges > 0 || this.d.chest != null);
+  }
+  private evFirst = false;
   private calmDots() {
     return this.d.stats.prestiges === 0;
   }
@@ -7572,7 +7585,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const p = this.d.pubs[this.views.length > 1 ? this.sel : 0];
     if (!this.styleSign) this.styleSign = { g: this.add.graphics().setDepth(58), a: this.add.text(W / 2, 0, '', txt(24, PAL.gold)).setOrigin(0.5, 0).setDepth(59), b: this.add.text(W / 2, 0, '', txt(15, PAL.bone)).setOrigin(0.5, 0).setDepth(59) };
     const { g, a, b } = this.styleSign;
-    const all = p && !this.night ? pubStyles(p) : [];
+    // A4: cedule stylu až po 1. hygieně (výhoda stylu platí i předtím, jen se nováčkovi neukazuje další věc)
+    const all = p && !this.night && this.d.stats.prestiges >= 1 ? pubStyles(p) : [];
     const sty = all[0] ?? null;
     g.clear();
     a.setVisible(!!sty);

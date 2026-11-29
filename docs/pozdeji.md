@@ -86,3 +86,8 @@ Plán vydání: https://claude.ai/artifact/4XroEodE739GNtNZSRrJaY. Tyhle body ma
   Hráč s 999 Kč (3 500 💎 ≈ 38 časoskoků) přeskočí měsíce. Návrhy: (a) časoskoky max 2×/den, nebo (b) krígly z časoskoku nepočítat do žebříčku.
 - **Málo pro platící po nákupu všeho trvalého:** jen 3 vzhledy. Návrh: víc kosmetiky (vzhled každé stanice, cedule, oblečení hostinského, sezónní výzdoba) – peníze bez tlaku na slabšího hráče.
 - Drobnost: na stránce Rychlé chybí u časoskoku zmínka, že se nepočítá do ligy (aby hráč věděl, že ligu nekupuje).
+
+## Vánoční punč – nevybrané vzhledy okna (29. 11. 2026)
+Petr vybral návrh A (seznam milníků pod sebou). Odložené (obrázek: projektové soubory `vanocni-punc/navrhy-ABC.png`):
+- **B „Hrnek“**: velký hrnek punče uprostřed, hladina stoupá s postupem, milníky jako rysky po straně.
+- **C „Okénka“**: adventní kalendář 7 okének, dosažené okénko se otevře a ukáže odměnu.
