@@ -4742,7 +4742,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const next = this.d.pubs.length < MAX_PUBS ? PUB_NAMES[this.d.pubs.length + 1] : '';
     // návrh 2B (vybráno): před / po – krígly teď → po hygieně a kolikrát víc se bude vydělávat navždy
     tx(by + 20, t('Hygiena!'), 40, PAL.scarlet);
-    tx(by + 70, t('zavře hospodu: coins, úrovně a vylepšení začnou od nuly'), 18, PAL.fog);
+    tx(by + 66, t('zavře hospodu: coins, úrovně a vylepšení začnou od nuly'), 22, PAL.fog).setLineSpacing(-4);
     const cur = this.kAll() * KRIGL_BONUS, nw = (this.kAll() + k) * KRIGL_BONUS;
     const cy = by + 128;
     const side = (x: number, head: string, val: string, c: string) => {
@@ -4768,8 +4768,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     const keep = t('zůstane: 💎 · číšníci · sbírka · krígly');
     const wait = k5 >= 1 ? t('za 5 min: krígly +{n}', { n: k5 }) : t('teď je dobrá chvíle');
     const ly = cy + (next || nu ? 276 : 246);
-    tx(ly, keep, 18, PAL.mint);
-    tx(ly + 26, wait, 18, k5 >= 1 ? PAL.sand : PAL.mint);
+    // Zkušebna H3 / Petr 29. 11.: nejdůležitější rozhodnutí hry čitelně (dřív 18)
+    const kt = tx(ly - 4, keep, 22, PAL.mint);
+    kt.setScale(Math.min(1, (bw - 30) / kt.width));
+    tx(ly + 26, wait, 20, k5 >= 1 ? PAL.sand : PAL.mint);
     const close = () => {
       objs.forEach((o) => o.destroy());
       this.awayObjs = []; // jinak zůstane hospoda zablokovaná
