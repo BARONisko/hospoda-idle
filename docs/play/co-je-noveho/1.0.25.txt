@@ -3,72 +3,84 @@ Formát pro Play Console (Co je nového v této verzi) – vložit celý blok, j
 <en-US>
 • Christmas Punch event: fill the pot with your own income, 10 rewards and a Christmas tree to keep
 • Tap the caroler and catch Krampus by the tree
+• Decor: 5 spots in the pub, only displayed items give a bonus; Christmas decor has bonuses too
 • Landlord profile with titles, shown in the League
 • Fixes: League results, fairer leaderboard, calmer start
 </en-US>
 <cs-CZ>
 • Vánoční punč: plň kotlík vlastním výdělkem, 10 odměn a stromek napořád
 • Ťukni na koledníka a chyť Krampuse u stromku
+• Výzdoba: 5 míst v hospodě, bonus dává jen vystavená ozdoba; vánoční dekorace mají vlastní bonusy
 • Profil hostinského s tituly, které jsou vidět v Lize
 • Opravy: výsledek Ligy, férovější žebříček, klidnější začátek
 </cs-CZ>
 <de-DE>
 • Weihnachtspunsch-Event: Fülle den Kessel mit deinem Verdienst, 10 Belohnungen und ein Baum für immer
 • Tippe den Sternsinger an und fang Krampus am Baum
+• Deko: 5 Plätze in der Kneipe, nur aufgestellte Deko gibt Bonus; Weihnachtsdeko hat eigene Boni
 • Wirt-Profil mit Titeln, sichtbar in der Liga
 • Fixes: Liga-Ergebnis, fairere Bestenliste, ruhigerer Start
 </de-DE>
 <es-ES>
 • Evento Ponche navideño: llena la olla con tus ganancias, 10 recompensas y un árbol para siempre
 • Toca al cantor y atrapa a Krampus junto al árbol
+• Adornos: 5 huecos en la taberna, solo los colocados dan bono; los navideños tienen bonos propios
 • Perfil del tabernero con títulos visibles en la Liga
 • Arreglos: resultado de la Liga, clasificación más justa, inicio más tranquilo
 </es-ES>
 <fr-FR>
 • Événement Punch de Noël : remplis le chaudron avec tes gains, 10 récompenses et un sapin à garder
 • Touche le chanteur et attrape Krampus près du sapin
+• Déco : 5 emplacements, seules les décos exposées donnent un bonus ; celles de Noël ont leurs bonus
 • Profil du tavernier avec des titres visibles en Ligue
 • Correctifs : résultat de Ligue, classement plus juste, début plus calme
 </fr-FR>
 <pl-PL>
 • Świąteczny poncz: napełniaj kociołek własnym zarobkiem, 10 nagród i choinka na zawsze
 • Stuknij kolędnika i złap Krampusa przy choince
+• Ozdoby: 5 miejsc w karczmie, bonus daje tylko wystawiona ozdoba; świąteczne mają własne bonusy
 • Profil karczmarza z tytułami widocznymi w Lidze
 • Poprawki: wynik Ligi, uczciwszy ranking, spokojniejszy start
 </pl-PL>
 <pt-BR>
 • Evento Ponche de Natal: encha o caldeirão com seus ganhos, 10 recompensas e uma árvore para sempre
 • Toque no cantor e pegue o Krampus perto da árvore
+• Decoração: 5 lugares no bar, só a exposta dá bônus; as de Natal têm bônus próprios
 • Perfil do taberneiro com títulos visíveis na Liga
 • Correções: resultado da Liga, ranking mais justo, início mais calmo
 </pt-BR>
 <ru-RU>
 • Рождественский пунш: наполняй котёл своим доходом, 10 наград и ёлка навсегда
 • Нажми на колядника и поймай Крампуса у ёлки
+• Декор: 5 мест в трактире, бонус даёт только выставленное; у новогодних украшений свои бонусы
 • Профиль трактирщика с титулами, видимыми в Лиге
 • Исправления: итоги Лиги, более честный рейтинг, спокойное начало
 </ru-RU>
 <tr-TR>
 • Noel Punçu etkinliği: kazanı kendi kazancınla doldur, 10 ödül ve kalıcı bir ağaç
 • İlahiciye dokun, ağacın yanında Krampus'u yakala
+• Süsler: meyhanede 5 yer, yalnızca sergilenen süs bonus verir; Noel süslerinin kendi bonusu var
 • Lig'de görünen unvanlarla meyhaneci profili
 • Düzeltmeler: Lig sonucu, daha adil sıralama, daha sakin başlangıç
 </tr-TR>
 <ja-JP>
 • クリスマスパンチ：自分の稼ぎで鍋を満たそう。報酬10個とずっと残るツリー
 • 聖歌の修道士をタップ、ツリーのそばでクランプスを捕まえよう
+• 飾り：店内に5か所、飾った物だけボーナス。クリスマス飾りにも専用ボーナス
 • 称号つき店主プロフィール（リーグに表示）
 • 修正：リーグ結果、より公平なランキング、序盤を落ち着いた流れに
 </ja-JP>
 <ko-KR>
 • 크리스마스 펀치 이벤트: 내 수입으로 솥을 채우세요. 보상 10개와 영구 트리
 • 캐럴 수도사를 탭하고 트리 옆 크람푸스를 잡으세요
+• 장식: 가게에 자리 5곳, 전시한 장식만 보너스. 크리스마스 장식에도 보너스
 • 칭호가 있는 주인장 프로필, 리그에 표시
 • 수정: 리그 결과, 더 공정한 순위표, 차분한 시작
 </ko-KR>
 <zh-CN>
 • 圣诞潘趣酒活动：用自己的收入填满酒锅，10 份奖励和一棵永久圣诞树
 • 点击颂歌修士，在圣诞树旁抓住坎卜斯
+• 装饰：酒馆里 5 个位置，只有摆出的装饰有加成；圣诞装饰也有专属加成
 • 带称号的老板资料，在联赛中展示
 • 修复：联赛结果、更公平的排行榜、更平稳的开局
 </zh-CN>

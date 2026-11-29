@@ -292,7 +292,13 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
       if (sl.length !== 5 || sl.filter(Boolean).length !== 5 || new Set(sl).size !== 5 || sl.some((id, i) => DC.DKIND[id] !== DC.DSLOTS[i].k)) bad.push('5 míst: ' + sl.join(','));
       const vis = Object.keys(DC.DKIND).filter((id) => s.views[0].decorPos(id));
       if (vis.length !== 5 || vis.some((id) => !sl.includes(id))) bad.push('vidět má být 5 ozdob: ' + vis.join(','));
-      if (!s.has('sabre') || !s.has('idol')) bad.push('nevystavená ozdoba ztratila bonus');
+      // bonus dává jen vystavená ozdoba: šavle a modla se nevešly → mají je, ale bonus ne; sundaný portrét přestane přidávat výdělek
+      if (!s.has('sabre') || !s.has('idol') || s.dec('sabre') || s.dec('idol') || !s.dec('portrait')) bad.push('bonus jen u vystavených');
+      { const a = s.pay(s.d.pubs[0], s.cards[0].def); s.d.dslot[s.d.dslot.indexOf('portrait')] = ''; const b2 = s.pay(s.d.pubs[0], s.cards[0].def); s.d.dslot[s.d.dslot.indexOf('')] = 'portrait';
+        if (!(a > b2) || s.pay(s.d.pubs[0], s.cards[0].def) !== a) bad.push('sundaný portrét dál přidává výdělek'); }
+      // vánoční dekorace mají vlastní bonus: stromek +20 % výdělku, jen vystavený (stromek stojící během eventu všem ho nedává)
+      { s.d.dslot = ['', '', '', '', '']; const a = s.pay(s.d.pubs[0], s.cards[0].def); if (s.dec('xtree')) bad.push('stromek z eventu dává bonus bez vystavení');
+        s.d.xtree = true; s.d.dslot[3] = 'xtree'; if (Math.abs(s.pay(s.d.pubs[0], s.cards[0].def) / a - 1.2) > 0.011) bad.push('stromek +20 %: ' + s.pay(s.d.pubs[0], s.cards[0].def) / a); delete s.d.xtree; }
       const pub = M.PUB;
       for (const d of DC.DSLOTS.filter((x) => x.k === 'f')) for (const tb of pub.tables.slice(0, 6)) if (d.x + 1.1 > tb.x - 1 && d.x - 1.1 < tb.x + 3 && d.y > tb.y - 0.4 && d.y - 1.4 < tb.y + 1.2) bad.push(`místo ${d.x},${d.y} zasahuje do stolu ${tb.x},${tb.y}`);
       if (DC.slotPut(sl.slice(), 'sabre') !== -1) bad.push('šestá ozdoba se vešla');
