@@ -58,6 +58,9 @@ export interface Save {
   kup?: Record<string, number>;
   /** krígly utracené (obchod, reklama, vrácení bodů) – dál dávají bonus výdělku (hospoda 72) */
   kSpent?: number;
+  /** časoskok za 💎: coins z časoskoků v tomto kole a krígly, které z nich vznikly (nepočítají se do žebříčku) */
+  skipRun?: number;
+  kSkip?: number;
   /** věrnost hostů: počet příchodů hostů (XP) */
   gxp?: number;
   /** obchod s krígly v2: vrácené krígly za starý Delší spánek a Štědré hosty */

@@ -1713,5 +1713,6 @@
  "odměna: {g} 💎 + coins": "reward: {g} 💎 + coins",
  "plná hospoda, VIP host, truhla": "full pub, VIP guest, chest",
  "odměna: 5 krígel": "reward: 5 tankards",
- "odměna: coins": "reward: coins"
+ "odměna: coins": "reward: coins",
+ "Časoskok se nepočítá do ligy ani do žebříčku.": "Time skips don't count toward the league or the leaderboard."
 }

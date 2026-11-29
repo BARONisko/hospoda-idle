@@ -1713,5 +1713,6 @@
  "odměna: {g} 💎 + coins": "보상: {g} 💎 + coins",
  "plná hospoda, VIP host, truhla": "가득 찬 주점, VIP 손님, 상자",
  "odměna: 5 krígel": "보상: 맥주잔 5개",
- "odměna: coins": "보상: coins"
+ "odměna: coins": "보상: coins",
+ "Časoskok se nepočítá do ligy ani do žebříčku.": "시간 건너뛰기는 리그와 순위표에 반영되지 않습니다."
 }

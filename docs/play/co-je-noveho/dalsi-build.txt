@@ -1,0 +1,62 @@
+Formát pro Play Console (Co je nového v této verzi) – vložit celý blok, jazyky podle značek.
+
+<en-US>
+• Fixed: League results no longer pop up before the League is unlocked
+• Fairer leaderboard: paid time skips no longer count toward it
+• Small fixes
+</en-US>
+<cs-CZ>
+• Oprava: výsledek Ligy už nevyskočí dřív, než je Liga odemčená
+• Férovější žebříček: koupené časoskoky se do něj nepočítají
+• Drobné opravy
+</cs-CZ>
+<de-DE>
+• Behoben: Liga-Ergebnisse erscheinen nicht mehr, bevor die Liga freigeschaltet ist
+• Fairere Bestenliste: gekaufte Zeitsprünge zählen nicht mehr
+• Kleine Korrekturen
+</de-DE>
+<es-ES>
+• Corregido: el resultado de la Liga ya no aparece antes de desbloquearla
+• Clasificación más justa: los saltos de tiempo comprados ya no cuentan
+• Pequeñas correcciones
+</es-ES>
+<fr-FR>
+• Corrigé : le résultat de la Ligue n'apparaît plus avant son déblocage
+• Classement plus équitable : les sauts temporels achetés ne comptent plus
+• Petites corrections
+</fr-FR>
+<pl-PL>
+• Poprawka: wynik Ligi nie pojawia się już przed jej odblokowaniem
+• Uczciwszy ranking: kupione przeskoki czasu już się do niego nie liczą
+• Drobne poprawki
+</pl-PL>
+<pt-BR>
+• Corrigido: o resultado da Liga não aparece mais antes de ela ser desbloqueada
+• Ranking mais justo: saltos no tempo comprados não contam mais
+• Pequenas correções
+</pt-BR>
+<ru-RU>
+• Исправлено: итоги Лиги больше не появляются до её открытия
+• Честнее таблица лидеров: купленные скачки времени в неё не идут
+• Мелкие исправления
+</ru-RU>
+<tr-TR>
+• Düzeltme: Lig sonucu artık Lig açılmadan önce görünmüyor
+• Daha adil sıralama: satın alınan zaman atlamaları artık sayılmıyor
+• Küçük düzeltmeler
+</tr-TR>
+<ja-JP>
+• 修正:リーグ解放前にリーグ結果が表示される問題
+• より公平なランキング:購入したタイムスキップは加算されません
+• 細かな修正
+</ja-JP>
+<ko-KR>
+• 수정: 리그가 열리기 전에 리그 결과가 뜨던 문제
+• 더 공정한 순위표: 구매한 시간 건너뛰기는 반영되지 않습니다
+• 소소한 수정
+</ko-KR>
+<zh-CN>
+• 修复：联赛解锁前不再弹出联赛结果
+• 排行榜更公平：购买的时间跳跃不再计入
+• 小幅修复
+</zh-CN>

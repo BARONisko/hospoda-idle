@@ -1713,5 +1713,6 @@
  "odměna: {g} 💎 + coins": "récompense : {g} 💎 + coins",
  "plná hospoda, VIP host, truhla": "taverne pleine, client VIP, coffre",
  "odměna: 5 krígel": "récompense : 5 chopes",
- "odměna: coins": "récompense : coins"
+ "odměna: coins": "récompense : coins",
+ "Časoskok se nepočítá do ligy ani do žebříčku.": "Les sauts temporels ne comptent ni pour la ligue ni pour le classement."
 }

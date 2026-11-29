@@ -234,6 +234,14 @@ const S = (p, fn, arg) => p.evaluate(`(${fn})(game.scene.getScene('Pub'), ${JSON
     s.d.menuOpen = open; s.d.stats.prestiges = hyg;
     return r;
   }));
+  // časoskok: krígly z koupeného výdělku se při hygieně zapíšou do kSkip (nejdou do žebříčku)
+  ok('časoskok: coins jdou do skipRun a do ligy ne', await S(p, (s) => {
+    const g0 = s.d.gems, me0 = s.d.league?.me ?? 0, run0 = s.d.run, sk0 = s.d.skipRun ?? 0;
+    s.d.gems = 500; const done = s.gemBuy('skip24');
+    const r = done && s.d.skipRun - sk0 === s.d.run - run0 && s.d.skipRun > sk0 && (s.d.league?.me ?? 0) === me0;
+    s.d.run = run0; s.d.skipRun = sk0; s.d.gems = g0;
+    return r;
+  }));
   // 5i0) krígly: utracené dál dávají bonus výdělku (hospoda 72)
   ok('krígly: utracené dál dávají bonus', await S(p, (s) => {
     s.d.krigle = 1000; s.d.kSpent = 0;

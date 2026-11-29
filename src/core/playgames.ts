@@ -187,7 +187,8 @@ async function upload(raw: string) {
 /** čísla do žebříčků (jen když se změnila) */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function scores(d: any) {
-  submit('krigle', Math.floor((d.krigle ?? 0) + (d.kSpent ?? 0)));
+  // bez krígel z koupených časoskoků (d.kSkip) – pořadí se nedá koupit
+  submit('krigle', Math.floor(Math.max(0, (d.krigle ?? 0) + (d.kSpent ?? 0) - (d.kSkip ?? 0))));
   submit('level', d.klvl ?? 1);
 }
 

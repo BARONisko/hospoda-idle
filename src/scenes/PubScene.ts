@@ -3306,6 +3306,8 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.d.coins += n;
       this.d.earned += n;
       this.d.run += n;
+      // krígly, které z něj při hygieně vzniknou, se nepočítají do žebříčku (prestige → d.kSkip)
+      this.d.skipRun = (this.d.skipRun ?? 0) + n;
       this.banner(this.views[0].cam, t('Časoskok! +{n} coins', { n: big(n) }));
       coinFountain(this, W / 2, 400, 14);
     } else if (id === 'hhnow') {
@@ -3632,6 +3634,7 @@ export class PubScene extends Phaser.Scene implements TempleHost {
       this.d.coins += n;
       this.d.earned += n;
       this.d.run += n;
+      this.d.skipRun = (this.d.skipRun ?? 0) + n;
       pass(MS_PASS_DAYS);
       (o.bought ??= []).push('ms:' + (o.ms?.id ?? ''));
     } else {
@@ -3835,6 +3838,10 @@ export class PubScene extends Phaser.Scene implements TempleHost {
         this.shopObjs.push(b.bg, b.label, b.zone);
       }
       yy += 72;
+    }
+    if (this.gemPage === 0) {
+      const f = add(this.add.text(W / 2, yy + 6, t('Časoskok se nepočítá do ligy ani do žebříčku.'), txt(17, PAL.fog)).setOrigin(0.5, 0).setDepth(D + 2));
+      f.setScale(Math.min(1, (W - 40) / f.width));
     }
   }
 
@@ -4802,6 +4809,13 @@ export class PubScene extends Phaser.Scene implements TempleHost {
     // schopnost „Sudová loterie“: 1–3 krígly navíc
     const k = this.kriglyNow() + (this.star('lottery') ? Phaser.Math.Between(1, 3) : 0);
     const lastRun = this.d.run;
+    // časoskok za 💎 (29. 11. 2026, varianta b): krígly, které kolu přidal koupený výdělek, hráč dostane,
+    // ale do žebříčku Google Play se nepočítají (jinak se dá pořadí koupit)
+    if (this.d.skipRun) {
+      const clean = this.kriglyNow(Math.max(0, this.d.run - this.d.skipRun));
+      this.d.kSkip = (this.d.kSkip ?? 0) + Math.max(0, this.kriglyNow() - clean);
+      this.d.skipRun = 0;
+    }
     // hvězdy stanic: úroveň STAR_LVL v tomhle běhu = +1 hvězda (nejvýš STAR_MAX)
     for (const p of this.d.pubs)
       for (const def of STATIONS) {
